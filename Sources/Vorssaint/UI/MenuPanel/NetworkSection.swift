@@ -148,6 +148,16 @@ struct NetworkSection: View {
                     Spacer(minLength: 0)
                     if editing {
                         PanelInlineHideButton(isVisible: $netApps)
+                    } else {
+                        Button {
+                            appDelegate()?.openNetworkActivityWindow()
+                        } label: {
+                            Label(FeatureStrings.networkActivity(l10n.language).openButton,
+                                  systemImage: "point.3.connected.trianglepath.dotted")
+                                .font(.system(size: 10, weight: .medium))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
                     }
                 }
                 if appRows.isEmpty {
