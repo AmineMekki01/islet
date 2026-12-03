@@ -13,6 +13,7 @@ import VMStatisticsCompat
 
 enum NetworkFeatureTests {
     static func run(_ suite: TestSuite) {
+        runNetworkActivity(suite)
         // MARK: Network speed math
 
         let slow = NetworkCounters(received: 1000, sent: 500)
@@ -490,4 +491,73 @@ enum NetworkFeatureTests {
         suite.expect(single.values == [6], "capacity 1 keeps only newest")
 
     }
+
+    // MARK: Network Activity (who's phoning home)
+
+    static func runNetworkActivity(_ suite: TestSuite) {
+        let output = """
+        ,state,bytes_in,bytes_out,
+        kernel_task.0,,263,263,
+        tcp4 192.168.0.24:55815<->192.168.0.5:445,Established,263,263,
+        apsd.401,,5745,15571,
+        tcp4 192.168.0.24:55985<->17.188.185.134:5223,Established,5745,15571,
+        mDNSResponder.498,,12802761,6417370,
+        udp6 *.5353<->*.*,,7005758,2917259,
+        udp4 *:5353<->*:*,,5797003,3500111,
+        rapportd.684,,50167,55838,
+        tcp6 fe80::488:4552:ca01:6e8e%en0.60179<->fe80::1c3b:d2bc:f738:1485%en0.53008,Established,50167,55678,
+        Brave Browser H.813,,55188786,3227918,
+        tcp4 192.168.0.24:50887<->3.174.255.30:443,Established,44383860,130247,
+        tcp6 2a01:e0a::1.51000<->2606:4700::6810:84e5.443,Established,10,20,
+        udp4 192.168.0.24:5000<->142.251.39.165:443,,7,8,
+        """
+        let processes = NetworkActivitySupport.parse(output)
+        suite.expect(processes.map(\.name) == ["apsd", "Brave Browser H"],
+                     "only processes with internet servers are listed (got \(processes.map(\.name)))")
+        suite.expect(processes.first?.pid == 401, "the pid comes from the last dot of the process column")
+        let brave = processes.last?.connections ?? []
+        suite.expect(brave.map(\.remoteAddress) == ["3.174.255.30", "2606:4700::6810:84e5", "142.251.39.165"]
+                        && brave.map(\.remotePort) == [443, 443, 443],
+                     "IPv4, IPv6 and UDP remote endpoints parse to address and port")
+        suite.expect(brave.first?.bytesIn == 44383860 && brave.first?.state == "Established"
+                        && brave.last?.proto == "udp",
+                     "bytes, state and protocol come through")
+        suite.expect(!processes.contains { $0.name.hasPrefix("tcp") },
+                     "a local IPv6 socket ending in .port is never mistaken for a process")
+        let timestamped = NetworkActivitySupport.parse("""
+        time,,state,bytes_in,bytes_out,
+        22:07:25.367360,apsd.401,,6167,15603,
+        22:07:25.366248,tcp4 192.168.0.24:55985<->17.188.185.134:5223,Established,6167,15603,
+        """)
+        suite.expect(timestamped.first?.name == "apsd" && timestamped.first?.connections.first?.remotePort == 5223,
+                     "rows led by a timestamp column parse the same")
+
+        for address in ["8.8.8.8", "17.188.185.134", "2606:4700::6810:84e5", "::ffff:8.8.8.8"] {
+            suite.expect(NetworkActivitySupport.isInternetAddress(address), "\(address) is on the internet")
+        }
+        for address in ["10.0.0.1", "172.16.4.2", "172.31.255.1", "192.168.1.1", "127.0.0.1", "169.254.3.3",
+                        "100.64.0.1", "224.0.0.251", "0.0.0.0", "::1", "::", "fe80::1", "fd12::1",
+                        "ff02::fb", "::ffff:192.168.1.1", "*", "not-an-ip"] {
+            suite.expect(!NetworkActivitySupport.isInternetAddress(address), "\(address) stays local")
+        }
+        suite.expect(NetworkActivitySupport.isInternetAddress("172.32.0.1"),
+                     "172.32 is outside the private 172.16/12 block")
+        let owners: [(String?, String, String?)] = [
+            ("ftl.netflix.com", "45.57.41.1", "Netflix"),
+            ("ec2-52-214-151-249.eu-west-1.compute.amazonaws.com", "52.214.151.249", "Amazon AWS"),
+            ("server-13-249-228-44.cdg50.r.cloudfront.net", "13.249.228.44", "Amazon CloudFront"),
+            ("178.238.223.35.bc.googleusercontent.com", "35.223.238.178", "Google"),
+            (nil, "17.188.185.134", "Apple"),
+            (nil, "104.18.141.67", "Cloudflare"),
+            (nil, "172.64.235.133", "Cloudflare"),
+            (nil, "104.24.0.1", nil),
+            ("notapple.com", "1.2.3.4", nil),
+            (nil, "2606:4700::1", nil),
+        ]
+        for (host, address, expected) in owners {
+            let owner = NetworkActivitySupport.owner(hostname: host, address: address)
+            suite.expect(owner == expected, "\(host ?? address) belongs to \(expected ?? "nobody known"), got \(owner ?? "nil")")
+        }
+    }
+
 }
