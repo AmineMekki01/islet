@@ -972,7 +972,7 @@ final class NotchService: ObservableObject {
     }
     /// A detail's title, the app panel's, or the island's own with no sections.
     var detailTitle: String {
-        if showingAppPanel { return "Vorssaint" }
+        if showingAppPanel { return "Islet" }
         let language = L10n.shared.language
         guard let metric = selectedMetric else { return FeatureStrings.notch(language).title }
         // The fan card opens Fan Control, so its page shares that title.
@@ -1570,7 +1570,7 @@ final class NotchService: ObservableObject {
     func toggle() { expanded ? collapse() : open() }
 
     /// The island stays on screen, so only a manual resign takes its keyboard.
-    /// While Vorssaint stays the active app (its Settings window is open, for
+    /// While Islet stays the active app (its Settings window is open, for
     /// example), that clears just the panel's own flag: AppKit keeps the island
     /// as its key window, typing still lands there, and a later makeKey()
     /// changes nothing, so a reopened Scratchpad gets no caret. The keyboard

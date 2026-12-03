@@ -144,7 +144,7 @@ enum ScreenshotSupport {
         let hideVorssaintWindows: Bool
         /// Whether editors and pinned captures stay out of the picture and the
         /// pickable windows. Recording keeps them out even while "Hide
-        /// Vorssaint windows" is off, which that flag alone cannot tell apart.
+        /// Islet windows" is off, which that flag alone cannot tell apart.
         let keepsContentWindowsOut: Bool
         let usesGeometry: Bool
 
@@ -1550,6 +1550,24 @@ enum ScreenshotSupport {
     }
 
     /// First free variant of a file name: "name.png", "name 2.png", ….
+    /// Where captures land when no folder is chosen: ~/Pictures/<App>/Screenshots
+    /// or ~/Movies/<App>/Recordings, created on first use. Falls back to the
+    /// Desktop only if that folder cannot be created.
+    static func defaultSaveFolder(in directory: FileManager.SearchPathDirectory,
+                                  named name: String,
+                                  create: Bool = true) -> URL {
+        let manager = FileManager.default
+        if let base = manager.urls(for: directory, in: .userDomainMask).first {
+            let folder = base.appendingPathComponent(AppInfo.name, isDirectory: true)
+                .appendingPathComponent(name, isDirectory: true)
+            if !create || (try? manager.createDirectory(at: folder, withIntermediateDirectories: true)) != nil {
+                return folder
+            }
+        }
+        return manager.urls(for: .desktopDirectory, in: .userDomainMask).first
+            ?? manager.homeDirectoryForCurrentUser
+    }
+
     static func uniqueFileName(_ name: String, exists: (String) -> Bool) -> String {
         guard exists(name) else { return name }
         let base = (name as NSString).deletingPathExtension

@@ -824,19 +824,6 @@ enum CommandBarCatalog {
                     CommandBarService.shared.query = ""
                 }))
         }
-        let feedback = FeatureStrings.feedback(language)
-        entries.append(CommandBarEntry(
-            id: "action.feedback.bug",
-            title: feedback.commandBug,
-            subtitle: feedback.commandSubtitle,
-            icon: .symbol("ladybug"),
-            run: { _ in afterBeat { appDelegate()?.openFeedbackWindow(kind: .bug) } }))
-        entries.append(CommandBarEntry(
-            id: "action.feedback.feature",
-            title: feedback.commandFeature,
-            subtitle: feedback.commandSubtitle,
-            icon: .symbol("lightbulb"),
-            run: { _ in afterBeat { appDelegate()?.openFeedbackWindow(kind: .feature) } }))
         entries.append(CommandBarEntry(
             id: "action.restartApp",
             title: String(format: bar.restartAppFormat, AppInfo.name),
@@ -1079,7 +1066,7 @@ enum CommandBarCatalog {
     // MARK: - Running apps and their windows
 
     /// Menu commands of the app in front, each one runnable and each one
-    /// showing its own shortcut. This is how the bar reaches past Vorssaint
+    /// showing its own shortcut. This is how the bar reaches past Islet
     /// without searching files or the internet.
     static func menuEntries(_ items: [CommandBarMenuItem],
                             appName: String,

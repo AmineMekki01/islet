@@ -313,9 +313,9 @@ enum FinderNewFileExtensionElection {
 enum FinderNewFileExchange {
     private static var menuDomain: CFString {
         #if VORSSAINT_DEVELOPMENT
-        return "com.vorssaint.utils.dev.finder-new-file-menu" as CFString
+        return "com.aminemekki.islet.dev.finder-new-file-menu" as CFString
         #else
-        return "com.vorssaint.utils.finder-new-file-menu" as CFString
+        return "com.aminemekki.islet.finder-new-file-menu" as CFString
         #endif
     }
 
@@ -334,7 +334,7 @@ enum FinderNewFileExchange {
         CFPreferencesSetValue(snapshotKey, nil, menuDomain,
                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         if !CFPreferencesSynchronize(menuDomain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) {
-            NSLog("Vorssaint Finder menu preferences could not be removed")
+            NSLog("Islet Finder menu preferences could not be removed")
         }
     }
 

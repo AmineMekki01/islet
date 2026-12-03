@@ -1004,7 +1004,7 @@ final class ScreenRecorderService: ObservableObject {
                           message: reason ?? String(format: strings.savedHUDFormat, folder))
     }
 
-    /// The configured folder when it still exists, otherwise the Desktop, with
+    /// The configured folder when it still exists, otherwise ~/Movies/<App>/Recordings, with
     /// a unique dated name. Deliberately the same shape the screenshot tool
     /// uses, so both tools behave the same way about where things land.
     static func saveDestination(strings: RecorderFeatureStrings,
@@ -1021,8 +1021,7 @@ final class ScreenRecorderService: ObservableObject {
             }
         }
         let destination = folder
-            ?? manager.urls(for: .desktopDirectory, in: .userDomainMask).first
-            ?? manager.homeDirectoryForCurrentUser
+            ?? ScreenshotSupport.defaultSaveFolder(in: .moviesDirectory, named: "Recordings")
         let name = ScreenshotSupport.fileName(prefix: strings.fileNamePrefix,
                                               date: Date(),
                                               fileExtension: fileExtension)

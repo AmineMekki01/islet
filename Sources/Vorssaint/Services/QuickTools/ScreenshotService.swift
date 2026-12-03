@@ -70,7 +70,7 @@ final class ScreenshotService: ObservableObject {
         return ids
     }
 
-    /// Ordinary windows somebody left on screen, which the "Hide Vorssaint
+    /// Ordinary windows somebody left on screen, which the "Hide Islet
     /// windows" preference owns.
     private var contentWindowIDs: Set<CGWindowID> {
         var ids: Set<CGWindowID> = []
@@ -848,7 +848,7 @@ final class ScreenshotService: ObservableObject {
     }
 
     /// The shelf gets a copy of its own, not the file a Save wrote, which can
-    /// later be deleted or moved to the Trash outside Vorssaint. A saved
+    /// later be deleted or moved to the Trash outside Islet. A saved
     /// capture lends its bytes and name, so nothing is encoded twice. Any
     /// other is encoded off the main thread. Each capture owns its task so
     /// taking another capture cannot lose one still being prepared. Quiet on
@@ -1048,7 +1048,7 @@ final class ScreenshotService: ObservableObject {
 
     // MARK: - Save location
 
-    /// The configured folder when it still exists, otherwise the Desktop,
+    /// The configured folder when it still exists, otherwise ~/Pictures/<App>/Screenshots,
     /// with a unique dated file name.
     static func saveDestination(strings: ScreenshotFeatureStrings,
                                 fileExtension: String = "png") -> (url: URL, consumedNumber: Int?) {
@@ -1064,8 +1064,7 @@ final class ScreenshotService: ObservableObject {
             }
         }
         var destination = folder
-            ?? manager.urls(for: .desktopDirectory, in: .userDomainMask).first
-            ?? manager.homeDirectoryForCurrentUser
+            ?? ScreenshotSupport.defaultSaveFolder(in: .picturesDirectory, named: "Screenshots")
         let subfolderPattern = UserDefaults.standard.string(forKey: DefaultsKey.screenshotSaveSubfolder) ?? ""
         let subfolder = ScreenshotSupport.expandSaveSubfolder(subfolderPattern, date: Date())
         if !subfolder.isEmpty {
@@ -1125,7 +1124,7 @@ final class ScreenshotService: ObservableObject {
 /// without holding a full-resolution screenshot in memory while the app rests.
 enum ScreenshotLastCaptureStore {
     private static let writeQueue = DispatchQueue(
-        label: "com.vorssaint.utils.latest-screenshot",
+        label: "com.aminemekki.islet.latest-screenshot",
         qos: .utility)
     private static let stateLock = NSLock()
     private static var generation = 0

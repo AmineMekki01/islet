@@ -1710,7 +1710,7 @@ final class WindowLayoutService: ObservableObject {
             // an opt-in restore with a saved size, after the window server
             // shows that the window followed the pointer. Content drags never
             // ask the app here. A modifier move needs no such evidence:
-            // Vorssaint moved that window itself. Its release skips a lookup that has
+            // Islet moved that window itself. Its release skips a lookup that has
             // already come back empty every time it was tried.
             let lookupsExhausted = edgeSnapResolveAttempts >= edgeSnapResolveAttemptLimit && !edgeSnapResolving
             let releasedAfterDrag = pressOrigin.map {
@@ -1881,7 +1881,7 @@ final class WindowLayoutService: ObservableObject {
                 self.edgeSnapResolving = false
                 guard let resolved, self.edgeSnapDrag == nil,
                       self.edgeSnapPressCandidate != nil else { return }
-                // A modifier move is moving from the start: Vorssaint moves that
+                // A modifier move is moving from the start: Islet moves that
                 // window, so the window server is never asked to confirm it.
                 self.edgeSnapDrag = WindowEdgeSnapDrag(window: resolved.window,
                                                        key: resolved.key,

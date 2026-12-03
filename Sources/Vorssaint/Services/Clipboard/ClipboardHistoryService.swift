@@ -115,7 +115,7 @@ final class ClipboardHistoryService: ObservableObject {
     /// Writes coalesce per mutation cycle; the JSON encode and the disk write
     /// stay off the main thread (a full history of long texts is real work),
     /// serialized so blobs land in mutation order.
-    private static let persistQueue = DispatchQueue(label: "com.vorssaint.utils.clipboard-persist",
+    private static let persistQueue = DispatchQueue(label: "com.aminemekki.islet.clipboard-persist",
                                                     qos: .utility)
     private var persistScheduled = false
     private var persistenceGeneration = 0
@@ -1481,7 +1481,7 @@ final class ClipboardHistoryService: ObservableObject {
 
     /// The entry is already on the clipboard, so a paste that cannot follow
     /// says so the way Paste as Plain Text does (#186) instead of doing nothing.
-    /// No target means the window opened over Vorssaint itself or an app
+    /// No target means the window opened over Islet itself or an app
     /// without a Dock icon, where a pick is only a copy and stays silent.
     private func pasteIntoPreviousApp(_ app: NSRunningApplication?, presentation: UUID, changeCount: Int) {
         guard let app, presentation == quickWindowPresentationID else { return }

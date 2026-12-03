@@ -45,7 +45,7 @@ enum UninstallerSupport {
         case sharedIdentifier
         /// Shipped inside another app, which needs it.
         case insideAnotherApp
-        /// Vorssaint itself, which removes itself from Advanced settings.
+        /// Islet itself, which removes itself from Advanced settings.
         case thisApp
         /// A link to an app kept somewhere else, never its destination.
         case link
@@ -899,10 +899,11 @@ enum UninstallerSupport {
         }
     }
 
-    /// Vorssaint's own identifiers, among the protected ones.
+    /// Islet's own identifiers, among the protected ones.
     private static func isOwnBundleID(_ id: String) -> Bool {
         let lowered = id.lowercased()
         return lowered == "com.vorssaint" || lowered.hasPrefix("com.vorssaint.")
+            || lowered == "com.aminemekki.islet" || lowered.hasPrefix("com.aminemekki.islet.")
             || lowered.hasPrefix("vorss.")
     }
 
