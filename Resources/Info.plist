@@ -52,7 +52,7 @@
 			<key>CFBundleURLName</key>
 			<string>com.aminemekki.islet.finder-new-file</string>
 			<key>CFBundleURLSchemes</key>
-			<array><string>vorssaint-new-file</string></array>
+			<array><string>islet-new-file</string></array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
@@ -88,7 +88,7 @@
 	<key>NSCameraUseContinuityCameraDeviceType</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Vorssaint</string>
+	<string>© 2026 Islet contributors, based on Vorssaint</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

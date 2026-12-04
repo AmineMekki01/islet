@@ -368,7 +368,7 @@ enum ShelfDragCompletionTests {
 
     private static func fileDragProtection(_ suite: TestSuite) {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("vorss-shelf-drag-tests-\(UUID())")
+        let root = fm.temporaryDirectory.appendingPathComponent("islet-shelf-drag-tests-\(UUID())")
         defer { try? fm.removeItem(at: root) }
         do {
             let package = root.appendingPathComponent("Library.app", isDirectory: true)
@@ -581,7 +581,7 @@ enum ShelfDragCompletionTests {
             batchService.completeInternalDrag(dropAccepted: false)
 
             let missing = item(root.appendingPathComponent("missing"))
-            let offline = item(URL(fileURLWithPath: "/Volumes/VorssaintOffline-\(UUID())/offline"))
+            let offline = item(URL(fileURLWithPath: "/Volumes/IsletOffline-\(UUID())/offline"))
             batchService.items = [missing, offline]
             batchService.selection = [missing.id, offline.id]
             let missingTile = Context.Tile(item: missing)

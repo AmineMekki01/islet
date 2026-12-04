@@ -22,7 +22,7 @@ Only menu presentation data is shared through a dedicated read-only preferences 
 
 ## Validation before review
 
-- Build with `./build.sh --dev`, run `./build/VorssaintDeveloper --selftest` and `./build.sh --test-suite=utilities`.
+- Build with `./build.sh --dev`, run `./build/IsletDeveloper --selftest` and `./build.sh --test-suite=utilities`.
 - Install with `./build.sh --dev --install` and opt into the feature. The official app should remain untouched.
 - Verify on macOS 14 and later: Finder background, Desktop, folder and file selections; repeated names; Office and iWork document opening; language and feature toggles; silent creation with no activation; protected-folder errors.
 - With the extension disabled, install and enable the feature: check the orange warning in the feature hub and the Finder settings section. Enable the extension in System Settings, return to the app, and verify the warning changes to a green check while the management button remains. Toggle the extension in System Settings, then return to the app to confirm the state refreshes. Turn off the feature switch and verify the extension management entry remains available. Disable the extension again and confirm the warning returns. Check the other app variant independently.

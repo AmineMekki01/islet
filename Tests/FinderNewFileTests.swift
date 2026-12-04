@@ -76,7 +76,7 @@ enum FinderNewFileTests {
         }
 
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("vorssaint-new-file-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("islet-new-file-\(UUID().uuidString)", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             defer { try? FileManager.default.removeItem(at: directory) }
@@ -394,7 +394,7 @@ enum FinderNewFileTests {
 
     private static func checkAtomicPublication(_ suite: TestSuite) {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("vorssaint-atomic-file-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("islet-atomic-file-\(UUID().uuidString)", isDirectory: true)
         let manager = FileManager.default
         let payload = Data(repeating: 0x5a, count: 64 * 1024)
         let competing = Data("other process".utf8)

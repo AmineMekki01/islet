@@ -47,7 +47,7 @@ def availability_declaration(path, prefix):
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    shortcut_row = "Sources/Vorssaint/UI/ShortcutRecorderButton.swift"
+    shortcut_row = "Sources/Islet/UI/ShortcutRecorderButton.swift"
     # Keep the registrars, takeover ownership and recording lifecycle intact.
     # Only the existing preference-reader arguments point at the isolated suite;
     # Carbon, WindowServer, windows and unrelated features are boundary doubles.
@@ -77,28 +77,28 @@ def main():
         "storedValue: { UserDefaults.standard.string(forKey: $0) })")
     write("ShortcutClearing.swift", "import AppKit\nimport Carbon.HIToolbox\nimport Combine\n"
           + "extension ShortcutClearingTests {\n"
-          + shortcut_preferences(declaration("Sources/Vorssaint/Services/HotkeyManager.swift",
+          + shortcut_preferences(declaration("Sources/Islet/Services/HotkeyManager.swift",
                                               "final class HotkeyManager:"))
-          + declaration("Sources/Vorssaint/Services/QuickTools/QuickToolHotkey.swift", "final class QuickToolHotkey {")
-          + declaration("Sources/Vorssaint/Services/SystemShortcutTakeover.swift", "enum SystemShortcutTakeover {")
-          + declaration("Sources/Vorssaint/Services/ShortcutCapture.swift", "enum ShortcutCapture {")
+          + declaration("Sources/Islet/Services/QuickTools/QuickToolHotkey.swift", "final class QuickToolHotkey {")
+          + declaration("Sources/Islet/Services/SystemShortcutTakeover.swift", "enum SystemShortcutTakeover {")
+          + declaration("Sources/Islet/Services/ShortcutCapture.swift", "enum ShortcutCapture {")
           + declaration(shortcut_row, "final class RecorderButton:")
           + "final class Library: LibraryState {\nstatic let shared = Library()\n"
-          + shortcut_preferences(declaration("Sources/Vorssaint/Services/Snippets/SnippetLibraryService.swift",
+          + shortcut_preferences(declaration("Sources/Islet/Services/Snippets/SnippetLibraryService.swift",
                                               "    func syncWithPreferences()"))
           + "}\nfinal class Row: RowState {\n" + row_actions
           + "}\nenum Backup {\n"
-          + declaration("Sources/Vorssaint/Services/SettingsBackup.swift", "    static func apply(settings:")
+          + declaration("Sources/Islet/Services/SettingsBackup.swift", "    static func apply(settings:")
           + "}\n}\n")
     write("SettingsCommandDispatch.swift", "import Foundation\n"
           + "extension SettingsFeatureTests.CommandDispatchHost {\nstatic func run() {\n"
           # Both app entry points are named main.swift. Keep diagnostics in
           # this generated file to avoid ambiguous #fileID source locations.
           + "\n".join(line for line in declaration(
-              "Sources/Vorssaint/main.swift", "if let command = SettingsBackupSupport.command(")
+              "Sources/Islet/main.swift", "if let command = SettingsBackupSupport.command(")
               .splitlines() if not line.startswith("#sourceLocation")) + "\n"
           + "}\n}\n")
-    backup = "Sources/Vorssaint/Services/SettingsBackup.swift"
+    backup = "Sources/Islet/Services/SettingsBackup.swift"
     write("SettingsFileContract.swift", "import AppKit\nimport Darwin\n"
           + "extension SettingsFileTests {\nenum Backup {\n"
           + "".join(declaration(backup, prefix) for prefix in [
@@ -106,10 +106,10 @@ def main():
               "    static func apply(settings:", "    static var configFileURL:", "    static func writeConfigFile(",
               "    static func applyConfigFileAtLaunch(", "    static func anotherInstanceIsRunning("])
           + "}\n}\n")
-    slider_area = "Sources/Vorssaint/UI/SliderScrollArea.swift"
-    slider_control = "Sources/Vorssaint/UI/Notch/NotchLevelSlider.swift"
-    wheel_route = "Sources/Vorssaint/Services/HorizontalWheelScrolling.swift"
-    brightness = "Sources/Vorssaint/Services/Display/BrightnessService.swift"
+    slider_area = "Sources/Islet/UI/SliderScrollArea.swift"
+    slider_control = "Sources/Islet/UI/Notch/NotchLevelSlider.swift"
+    wheel_route = "Sources/Islet/Services/HorizontalWheelScrolling.swift"
+    brightness = "Sources/Islet/Services/Display/BrightnessService.swift"
     # Keep the representable, coordinator and cell together so native input
     # tests exercise the same construction and tracking as the island.
     (OUTPUT / "NotchLevelSlider.swift").unlink(missing_ok=True)
@@ -129,14 +129,14 @@ def main():
           + declaration(brightness, "    private func finishKeyboardLightDrag(")
           + declaration(brightness, "    func setKeyboardLightLevel(")
           + "}\n}\n")
-    recent_captures = "Sources/Vorssaint/Services/QuickTools/RecentCaptureService.swift"
+    recent_captures = "Sources/Islet/Services/QuickTools/RecentCaptureService.swift"
     write("RecentCapturePanel.swift", "import Foundation\nimport Carbon.HIToolbox\n"
           + "extension RecentCapturePanelTests {\nfinal class Service: Fixture {\n"
           + "".join(declaration(recent_captures, prefix).replace("private func", "func", 1)
                     for prefix in ["    private func installPanelMonitors(",
                                    "    private func removePanelMonitors()", "    func hideHistoryWindow()"])
           + "}\n}\n")
-    resolver = "Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift"
+    resolver = "Sources/Islet/Services/Switcher/AXWindowResolver.swift"
     resolver_lines = (ROOT / resolver).read_text().splitlines()
     resolver_constants = "".join(
         next(line for line in resolver_lines if line.startswith(prefix))
@@ -150,7 +150,7 @@ def main():
                     for prefix in ["    static func elementsOnHiddenSpace(",
                                    "    static func prepareForRequest("])
           + "}\n")
-    recorder = "Sources/Vorssaint/Services/Recorder/ScreenRecorderService.swift"
+    recorder = "Sources/Islet/Services/Recorder/ScreenRecorderService.swift"
     write("RecorderPreparation.swift", "import AppKit\nimport CoreFoundation\nextension RecorderPreparationTests {\n"
           + "final class Service: Fixture {\n"
           + "".join(declaration(recorder, prefix).replace("private func", "func", 1)
@@ -160,11 +160,11 @@ def main():
                                    "    func beginTermination()", "    func finishAudioBeforeTermination(",
                                    "    func cancelTermination()", "    private func updateAudioFile("])
           + "}\n}\nextension RecorderPreparationTests.RecorderWriter {\n"
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderWriter.swift", "    static func onMainRunLoop(")
+          + declaration("Sources/Islet/Services/Recorder/RecorderWriter.swift", "    static func onMainRunLoop(")
           + "}\n")
     write("SwitcherFullscreenScope.swift", "import AppKit\nimport ApplicationServices\nimport CoreGraphics\n"
           + "extension SwitcherFullscreenScopeTests.Enumerator {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Switcher/WindowEnumerator.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    struct DisplayScope:", "    struct WindowList {", "    struct AppSnapshot:",
                         "    struct Snapshot:", "    static func enumerateSwitcherWindows(",
@@ -185,7 +185,7 @@ def main():
                         "    private static func appendWindowlessApps(",
                         "    private static func switchableFrame(", "    private static func frameIsSwitchable(",
                         "    private static func frameLooksFullscreen("])
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift",
+          + declaration("Sources/Islet/Services/Switcher/WindowEnumerator.swift",
                         "final class WindowServerWindowList {")
               .replace("SpaceWindowBridge.windowIDList()",
                        "SwitcherFullscreenScopeTests.Bridge.windowIDList()")
@@ -194,58 +194,58 @@ def main():
               .replace("CGWindowListCopyWindowInfo(",
                        "SwitcherFullscreenScopeTests.Enumerator.CGWindowListCopyWindowInfo(")
           + "}\nextension SwitcherFullscreenScopeTests.Bridge {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Switcher/SpaceWindowBridge.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    private static func windowTags(of", "    static func isExcludedFromWindowCycle("])
           + "}\n")
     write("SwitcherHistoryReconcile.swift", "import Foundation\nimport CoreGraphics\n"
           + "extension SwitcherQuickCommitTests.HistoryFixture {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift",
+          + declaration("Sources/Islet/Services/Switcher/WindowUseTracker.swift",
                         "    func reconcile(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordSwitch(")
+          + declaration("Sources/Islet/Services/Switcher/WindowUseTracker.swift", "    func recordSwitch(")
               .replace("sourceRequest: sourceRequest)", "sourceRequest: sourceRequest, now: SwitcherHoverSelectionTests.Queue.time)", 1)
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func confirmSwitchSource(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordObservedFocus(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    func recordDestroyedWindow(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowUseTracker.swift", "    private func readFocusedWindow(")
+          + declaration("Sources/Islet/Services/Switcher/WindowUseTracker.swift", "    func confirmSwitchSource(")
+          + declaration("Sources/Islet/Services/Switcher/WindowUseTracker.swift", "    func recordObservedFocus(")
+          + declaration("Sources/Islet/Services/Switcher/WindowUseTracker.swift", "    func recordDestroyedWindow(")
+          + declaration("Sources/Islet/Services/Switcher/WindowUseTracker.swift", "    private func readFocusedWindow(")
               .replace("private func", "func", 1).replace("WindowActivator.focusedWindowID(for: ", "readAXFocus(")
           + "}\n")
     (OUTPUT / "SwitcherWindowTitles.swift").unlink(missing_ok=True)
     write("SwitcherWindowTitlesContract.swift", "import AppKit\nimport ApplicationServices\n"
           + "extension SwitcherWindowTitleTests {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowTitles.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowTitles.swift",
                         "final class SwitcherWindowTitles {")
           + "}\n")
     write("SwitcherRememberedSelection.swift", "import AppKit\nimport ApplicationServices\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowInventory.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowInventory.swift",
                         "struct SwitcherInventorySpaces {")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowEvents.swift",
                         "final class SwitcherNotificationLifetime {")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowEvents.swift",
                         "struct SwitcherWindowWatch {")
           + "extension SwitcherRememberedSelectionTests.Selection {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowSelection.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowSelection.swift",
                         "    static func contains(")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowSelection.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowSelection.swift",
                         "    static func excludesFrontmostApp(")
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowSelection.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowSelection.swift",
                         "    static func select(")
           + "}\nextension SwitcherRememberedSelectionTests.WindowEvents {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowEvents.swift",
                         "    static func matchesWindowNumber(")
           + "}\nextension SwitcherRememberedSelectionTests.Inventory.WindowEnumerator {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift",
+          + declaration("Sources/Islet/Services/Switcher/WindowEnumerator.swift",
                         "    static func ownWindowID(")
           + "}\nextension SwitcherRememberedSelectionTests.Inventory {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowInventory.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowInventory.swift",
                         "    private func observeScreenChanges(").replace("private func", "func", 1)
           + "}\nextension SwitcherRememberedSelectionTests.SessionOpening.Events {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowEvents.swift", "    enum Event {")
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowEvents.swift", "    enum Event {")
           + "}\nextension SwitcherRememberedSelectionTests.SessionOpening.WindowEnumerator {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", "    static func readFrontAppSelection(")
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", "    private static func frontAppWindowStack(")
+          + declaration("Sources/Islet/Services/Switcher/WindowEnumerator.swift", "    static func readFrontAppSelection(")
+          + declaration("Sources/Islet/Services/Switcher/WindowEnumerator.swift", "    private static func frontAppWindowStack(")
           + "}\nextension SwitcherRememberedSelectionTests.SessionOpening {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SwitcherWindowInventory.swift",
+          + declaration("Sources/Islet/Services/Switcher/SwitcherWindowInventory.swift",
                         "final class SwitcherWindowInventory {")
               .replace("NSWorkspace.shared", "desktop").replace("NSApp.windows", "desktop.windows")
               .replace("private func remove(pid:", "func remove(pid:")
@@ -256,16 +256,16 @@ def main():
           + "}\n")
     write("RecorderSystemAudioTapLifecycle.swift", "import CoreAudio\nimport Foundation\n"
           + "extension RecorderSystemAudioTapLifecycleTests {\n"
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderCaptureEngine.swift",
+          + declaration("Sources/Islet/Services/Recorder/RecorderCaptureEngine.swift",
                         "final class RecorderAudioDeviceWatch:")
               .replace("AudioObjectGetPropertyData(", "RouteHAL.read(")
               .replace("AudioObjectAddPropertyListenerBlock(", "RouteHAL.add(")
               .replace("AudioObjectRemovePropertyListenerBlock(", "RouteHAL.remove(")
           + "final class Tap: Fixture, @unchecked Sendable {\n"
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderSystemAudioTap.swift", "    func stop() async")
-          + declaration("Sources/Vorssaint/Services/Recorder/RecorderSystemAudioTap.swift", "    private func rebuildPipelineIfChanged()").replace("private func", "func", 1)
+          + declaration("Sources/Islet/Services/Recorder/RecorderSystemAudioTap.swift", "    func stop() async")
+          + declaration("Sources/Islet/Services/Recorder/RecorderSystemAudioTap.swift", "    private func rebuildPipelineIfChanged()").replace("private func", "func", 1)
           + "}\n}\n")
-    tap = "Sources/Vorssaint/Services/Recorder/RecorderSystemAudioTap.swift"
+    tap = "Sources/Islet/Services/Recorder/RecorderSystemAudioTap.swift"
     write("RecorderSystemAudioTrust.swift", "import Accelerate\nimport AVFoundation\nimport Darwin\n"
           + "extension RecorderSystemAudioTrustTests {\n"
           + declaration(tap, "final class RecorderAudioFlag {")
@@ -276,8 +276,8 @@ def main():
           # The first line alone tells it from the one-line didStopWith callback.
           + declaration(recorder, "    func captureEngine(_ engine: RecorderCaptureEngine,\n")
           + "}\n}\n")
-    watch = "Sources/Vorssaint/Services/Notch/NotchWatchService.swift"
-    artwork = "Sources/Vorssaint/Services/Notch/NotchBrowserArtwork.swift"
+    watch = "Sources/Islet/Services/Notch/NotchWatchService.swift"
+    artwork = "Sources/Islet/Services/Notch/NotchBrowserArtwork.swift"
     write("NotchBrowserArtworkLifecycle.swift", "import Foundation\n"
           + "extension NotchBrowserArtworkLifecycleTests {\nfinal class Service: Fixture {\n"
           + "".join(declaration(artwork, prefix).replace("    private ", "    ", 1)
@@ -294,7 +294,7 @@ def main():
           + "}\n}\n")
     write("SwitcherAccessibilitySnapshot.swift", "import ApplicationServices\nimport CoreGraphics\nimport Foundation\n"
           + "extension SwitcherAccessibilitySnapshotTests.Reader {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Switcher/WindowEnumerator.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    private struct AccessibilityWindowSnapshot {",
                         "    private struct AccessibilityWindowSnapshotList {",
@@ -310,28 +310,28 @@ def main():
           + "}\n")
     write("TransientPasteRuntime.swift", "import AppKit\nimport Carbon.HIToolbox\nimport CoreGraphics\n"
           + "extension TransientPasteTests {\n"
-          + declaration("Sources/Vorssaint/Services/TransientPaste.swift", "final class TransientPaste {")
+          + declaration("Sources/Islet/Services/TransientPaste.swift", "final class TransientPaste {")
               .replace("NSPasteboard.general", "TransientPasteTests.pasteboard")
           + "}\n")
     write("TextSnippetExpansion.swift", "import AppKit\nimport Carbon.HIToolbox\nimport CoreGraphics\n"
           + "extension TextSnippetExpansionTests {\n"
-          + declaration("Sources/Vorssaint/Services/Snippets/TextSnippetService.swift",
+          + declaration("Sources/Islet/Services/Snippets/TextSnippetService.swift",
                         "    static func postExpansion(")
           + "}\n")
-    general = "Sources/Vorssaint/UI/Settings/GeneralSettings.swift"
+    general = "Sources/Islet/UI/Settings/GeneralSettings.swift"
     write("LaunchAtLoginSettings.swift", "import Foundation\n"
           + "extension LaunchAtLoginSettingsTests.View {\n"
           + "".join(declaration(general, prefix).replace("private func", "func", 1)
                     for prefix in ["    private func refreshLaunchAtLogin()",
                                    "    private func setLaunchAtLogin("])
           + "}\n")
-    cleaner_view = "Sources/Vorssaint/UI/Cleaner/CleanerView.swift"
-    feature_hub = "Sources/Vorssaint/UI/Settings/FeatureHubSettings.swift"
+    cleaner_view = "Sources/Islet/UI/Cleaner/CleanerView.swift"
+    feature_hub = "Sources/Islet/UI/Settings/FeatureHubSettings.swift"
     write("FeatureHubLayout.swift", "import AppKit\nimport SwiftUI\nextension FeatureHubLayoutTests.Page {\n"
           + "".join(declaration(feature_hub, prefix).replace("    private var", "    var", 1)
                     for prefix in ["    private var content:", "    private var restartCard:"])
           + "}\nextension FeatureHubLayoutTests {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/SettingsCard.swift", "struct SettingsCard<")
+          + declaration("Sources/Islet/UI/Settings/SettingsCard.swift", "struct SettingsCard<")
           + "}\n"
           + declaration(feature_hub, "private struct FeatureHubScrollAnchor:"))
     write("CleanerLayout.swift", "import SwiftUI\nextension CleanerLayoutTests.Results {\n"
@@ -340,40 +340,40 @@ def main():
                                    "    private func section("])
           + "}\n")
     write("NotchActivityPicker.swift", "import SwiftUI\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "struct NotchShape: Shape {")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "struct NotchActivityPicker: View {"))
+          + declaration("Sources/Islet/UI/Notch/NotchView.swift", "struct NotchShape: Shape {")
+          + declaration("Sources/Islet/UI/Notch/NotchView.swift", "struct NotchActivityPicker: View {"))
     write("NotchModuleTitle.swift", "import Foundation\nextension NotchModule {\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "    func title(_ language: AppLanguage)",
+          + declaration("Sources/Islet/UI/Notch/NotchView.swift", "    func title(_ language: AppLanguage)",
                         scope="extension NotchModule: PanelOrderItem {")
           + "}\n")
     write("ScrollingCaptureLoop.swift", "import AppKit\nimport CoreGraphics\n"
           + "extension ScreenshotScrollingCaptureTests {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotAutomaticScroller.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotAutomaticScroller.swift",
                         "final class ScreenshotAutomaticScroller:").replace("event.post(tap:", "Desktop.record(event, tap:")
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotScrollingCapture.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotScrollingCapture.swift",
                         "enum ScreenshotScrollingCapture {").replace(
                             "    private static func stitch(", "    static func stitch(")
           + "}\n")
     write("ClipboardHistoryImageEditor.swift", "import AppKit\nimport UniformTypeIdentifiers\n"
           + "extension ClipboardHistoryImageEditorTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift",
+          + declaration("Sources/Islet/Services/Clipboard/ClipboardHistoryService.swift",
                         "    func editImage(")
           + "}\n}\nextension ClipboardHistoryImageEditorTests.ScreenshotService {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotService.swift",
                         "    static func imageCapture(")
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotService.swift",
                         "    static func clipboardImage(")
           + "}\n")
     write("ScreenshotImageImportFlow.swift", "import AppKit\nextension ScreenshotImageImportTests.Flow {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotService.swift",
                         "    private enum ImageImportSource:").replace("private enum", "enum", 1)
           + "final class Host: State {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotService.swift",
                         "    private func importImage(").replace("private func importImage", "func importImage", 1)
           + "}\n}\n")
-    editor = "Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift"
+    editor = "Sources/Islet/Services/QuickTools/ScreenshotEditorController.swift"
     write("ScreenshotImageFileOutput.swift", "import AppKit\nextension ScreenshotImageFileTests.Service {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/QuickTools/ScreenshotService.swift", prefix)
                     for prefix in ["    static func dragItemProvider(", "    static func temporaryExportFile(",
                                    "    static func baseSaveFolder(", "    static func saveDestination(",
                                    "    private static func fileName("])
@@ -413,13 +413,13 @@ def main():
           "import AppKit\nextension ScreenshotCanvasModelTests.Paste {\nfinal class Host: Fixture {\n"
           + declaration(editor, "    private func pasteImageFromClipboard()").replace("private func", "func", 1)
           + "}\n}\n")
-    expansion_preview = "Sources/Vorssaint/UI/Screenshot/ScreenshotCanvasExpansionPreview.swift"
+    expansion_preview = "Sources/Islet/UI/Screenshot/ScreenshotCanvasExpansionPreview.swift"
     write("ScreenshotExpansionPreviewChrome.swift", "import SwiftUI\n"
           + "extension ScreenshotCanvasSupportTests {\nenum ExpansionPreview {\n"
           + declaration(expansion_preview, "    struct Layout {")
           + declaration(expansion_preview, "    static func cardHole(")
           + "}\n}\n")
-    panel = "Sources/Vorssaint/App/AppDelegate.swift"
+    panel = "Sources/Islet/App/AppDelegate.swift"
     write("UpdateIntroFlow.swift", "import AppKit\nimport Foundation\n"
           + "extension UpdateIntroFlowTests {\nfinal class Host: Fixture {\n"
           + "".join(declaration(panel, prefix).replace("    private ", "    ", 1) for prefix in [
@@ -474,7 +474,7 @@ def main():
               "    private func handlePopoverKeyDown(", "    private func isPlainPopoverHoldKey(",
               "    private func isTextEditingActive("])
           + "}\n}\n")
-    brightness = "Sources/Vorssaint/Services/Display/BrightnessService.swift"
+    brightness = "Sources/Islet/Services/Display/BrightnessService.swift"
     write("DisplayRestoration.swift", "import CoreGraphics\nimport Foundation\n"
           + "extension DisplayRestorationTests {\nfinal class BrightnessService: Fixture {\n"
           + declaration(brightness, "    enum DisplayControlFailure:")
@@ -527,9 +527,9 @@ def main():
           + "extension DisplaySpeakerVolumeTests.DDCWriter {\n"
           + declaration(brightness, "    private func ddcSend(").replace("private func", "func", 1)
           + "}\nextension DisplaySpeakerVolumeTests.PreciseVolumeRollerService {\n"
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    static var volumeFeedbackEnabled:")
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    static func playVolumeFeedback(")
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    private static func playVolumeClick(")
+          + declaration("Sources/Islet/Services/Audio/PreciseVolumeRollerService.swift", "    static var volumeFeedbackEnabled:")
+          + declaration("Sources/Islet/Services/Audio/PreciseVolumeRollerService.swift", "    static func playVolumeFeedback(")
+          + declaration("Sources/Islet/Services/Audio/PreciseVolumeRollerService.swift", "    private static func playVolumeClick(")
           + "}\n")
     write("BrightnessKeyRouting.swift", "import AppKit\nimport os\n"
           + "extension BrightnessKeyRoutingTests {\nfinal class Service: Fixture {\n"
@@ -537,8 +537,8 @@ def main():
                     for prefix in ["    private func handleKeyEvent(",
                                    "    private func routeFunctionKey("])
           + "}\n}\n")
-    activator = "Sources/Vorssaint/Services/Switcher/WindowActivator.swift"
-    resolver = "Sources/Vorssaint/Services/Switcher/AXWindowResolver.swift"
+    activator = "Sources/Islet/Services/Switcher/WindowActivator.swift"
+    resolver = "Sources/Islet/Services/Switcher/AXWindowResolver.swift"
     (OUTPUT / "AXWindowResolver.swift").unlink(missing_ok=True)
     write("AXWindowResolverContract.swift", "import ApplicationServices\nimport CoreGraphics\nimport Foundation\n"
           + "extension AXWindowResolverTests.Resolver {\n"
@@ -569,11 +569,11 @@ def main():
                                    "    static func focusWindow(",
                                    "    private static func stageSourceBehindTargetIfNeeded("])
           + "}\nextension SwitcherActivationTests.Bridge {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Switcher/SpaceWindowBridge.swift", prefix)
                     .replace("private static", "static", 1) for prefix in [
                         "    static func frontWindow(", "    static func focusWithoutRaise(",
                         "    private static func makeKeyWithoutRaise("])
-          + declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift",
+          + declaration("Sources/Islet/Services/Switcher/SpaceWindowBridge.swift",
                         "    private static func postFocusRecord(")
           .replace("private static", "@discardableResult static", 1)
           + "}\n")
@@ -595,12 +595,12 @@ def main():
           + "}\n")
     write("NowPlayingOpen.swift", "import AppKit\n"
           + "extension NowPlayingOpenContract.Application {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/RadialMenu/RadialNowPlayingService.swift",
+          + "".join(declaration("Sources/Islet/Services/RadialMenu/RadialNowPlayingService.swift",
                                prefix, scope="enum RadialNowPlayingApplication {")
                     for prefix in ["    static func runningApplication(",
                                    "    static func playerApplication(", "    static func open("])
           + "}\n")
-    preview_provider = "Sources/Vorssaint/Services/Switcher/WindowPreviewProvider.swift"
+    preview_provider = "Sources/Islet/Services/Switcher/WindowPreviewProvider.swift"
     write("WindowServerCapture.swift", "import CoreGraphics\nimport CoreImage\nimport Foundation\nimport ScreenCaptureKit\n"
           + "extension WindowServerCaptureContract.Provider {\n"
           + "".join(declaration(preview_provider, prefix) for prefix in [
@@ -612,39 +612,39 @@ def main():
           + "}\n")
     write("ScreenshotAttachedCapture.swift", "import AppKit\nimport ScreenCaptureKit\n"
           + "extension ScreenshotAttachedCaptureTests {\nenum Engine {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotCaptureEngine.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/QuickTools/ScreenshotCaptureEngine.swift", prefix)
                     .replace("private static", "static", 1)
                     for prefix in ["    private static func captureAttached(", "    private static func alphaCoverage(",
                                    "    private static func composeAttached(", "    static func captureIndependentWindow("])
           + "}\n}\n")
     write("ScratchpadExport.swift", "import AppKit\nimport Foundation\n"
           + "extension ScratchpadExportContract {\nfinal class Service: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScratchpadService.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScratchpadService.swift",
                         "    func exportText(")
           + "}\n}\n")
     write("ScratchpadSave.swift", "import Foundation\n"
           + "extension ScratchpadSaveContract {\nfinal class Service: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/QuickTools/ScratchpadService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/QuickTools/ScratchpadService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    func commitEdits(", "    private func flushSave(", "    private func save(",
                         "    func createPad("])
           + "}\n}\n")
     write("WallpaperPicker.swift", "import AppKit\nimport Foundation\nimport UniformTypeIdentifiers\n"
           + "extension WallpaperPickerContract {\nfinal class Service: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Wallpaper/WallpaperService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Wallpaper/WallpaperService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    func addImages(", "    func addFolder(", "    private func present(",
                         "    private func bringForward("])
           + "}\n}\n")
     write("MusicLaunchBlockerLifecycle.swift", "import AppKit\nimport Foundation\n"
           + "extension MusicLaunchBlockerContract {\nfinal class Service: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Audio/MusicLaunchBlocker.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Audio/MusicLaunchBlocker.swift", prefix)
                     .replace("private ", "", 1) for prefix in [
                         "    func syncWithPreferences(", "    private func start(", "    func stop(",
                         "    private func handleLaunch(", "    private func handleMediaKeyEvent("])
           + "}\n}\n")
     middle_click_lifecycle = "".join(
-        declaration("Sources/Vorssaint/Services/MiddleClick/MiddleClickService.swift", prefix)
+        declaration("Sources/Islet/Services/MiddleClick/MiddleClickService.swift", prefix)
         .replace("private ", "", 1) for prefix in [
             "    private func startMultitouch(", "    private func stopMultitouch(",
             "    private func restartMultitouch(", "    private func installHotplugObserver(",
@@ -657,7 +657,7 @@ def main():
           + "extension MiddleClickTrackpadContract {\nfinal class Service: Fixture {\n"
           + middle_click_lifecycle
           + "}\n}\n")
-    menu_panel = "Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift"
+    menu_panel = "Sources/Islet/UI/MenuPanel/MenuPanelView.swift"
     write("MiddleClickPanelCaption.swift", "import Foundation\n"
           + "extension MiddleClickTrackpadContract {\nfinal class Panel: PanelFixture {\n"
           + "".join(declaration(menu_panel, prefix).replace("private ", "", 1) for prefix in [
@@ -665,19 +665,19 @@ def main():
           + "}\n}\n")
     write("RadialMenuProfileDeletion.swift", "import Foundation\n"
           + "extension RadialMenuProfileDeletionContract {\nfinal class Settings: Fixture {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/RadialMenuSettings.swift",
+          + declaration("Sources/Islet/UI/Settings/RadialMenuSettings.swift",
                         "    private func deleteProfile(").replace("private ", "", 1)
           + "}\n}\n")
     write("RadialFilePicker.swift", "import Foundation\n"
           + "extension RadialFilePickerTests {\nstruct Editor {\n"
           + "let state: ItemState\nvar item: RadialMenuItem {\n"
           + "get { state.item }\nnonmutating set { state.item = newValue }\n}\n"
-          + "".join(declaration("Sources/Vorssaint/UI/Settings/RadialMenuSettings.swift", prefix)
+          + "".join(declaration("Sources/Islet/UI/Settings/RadialMenuSettings.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func choose(applications:", "    private func applyChosen("])
           + "}\n}\n")
-    fan_control = "Sources/Vorssaint/Services/FanControl/FanControlService.swift"
-    fan_panel = "Sources/Vorssaint/UI/MenuPanel"
+    fan_control = "Sources/Islet/Services/FanControl/FanControlService.swift"
+    fan_panel = "Sources/Islet/UI/MenuPanel"
     write("FanControlCard.swift", (ROOT / fan_panel / "FanControlCurveEditor.swift").read_text()
           + "\nextension FanControlResumeContract {\ntypealias FanControlService = Service\n"
           + declaration(fan_panel + "/FanControlSection.swift", "struct FanControlCardContent:")
@@ -688,7 +688,7 @@ def main():
           + "}\n")
     write("FanControlResume.swift", "import Foundation\n"
           + "extension FanControlResumeContract {\n"
-          + declaration("Sources/Vorssaint/Services/FanControl/FanControlXPC.swift", "enum FanControlIPC {")
+          + declaration("Sources/Islet/Services/FanControl/FanControlXPC.swift", "enum FanControlIPC {")
           + "final class Service: Fixture {\n"
           + declaration(fan_control, "    func applyConfiguration(_ configuration:")
           .replace("applyConfiguration(configuration, resuming:", "sendConfiguration(configuration, resuming:", 1)
@@ -751,17 +751,17 @@ def main():
                         "    private func watchdogTick()", "    private func stopWatchdogIfIdle()",
                         "    private func statusResponse()", "    private func currentSnapshot()"])
           + "}\n}\n")
-    fan_hardware = "Sources/Vorssaint/Services/FanControl/FanControlHardware.swift"
+    fan_hardware = "Sources/Islet/Services/FanControl/FanControlHardware.swift"
     write("FanControlHardwareContract.swift", "import Foundation\nextension FanControlHardwareContract {\n"
           + declaration(fan_hardware, "enum FanControlHardwareError:")
           + declaration(fan_hardware, "final class FanControlHardware {")
           + "}\n")
     write("NotchAudioLevelLifecycle.swift", "import Combine\nimport Foundation\n"
           + "extension NotchAudioLevelLifecycleContract {\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchAudioLevelService.swift",
+          + declaration("Sources/Islet/Services/Notch/NotchAudioLevelService.swift",
                         "final class NotchAudioLevelService:")
           + "}\n")
-    clipboard = "Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift"
+    clipboard = "Sources/Islet/Services/Clipboard/ClipboardHistoryService.swift"
     clipboard_lines = (ROOT / clipboard).read_text().splitlines(keepends=True)
     pending_restore = [line for line in clipboard_lines if line.startswith("    private var pendingRestore:")]
     if len(pending_restore) != 1:
@@ -790,7 +790,7 @@ def main():
           + "}\n}\n")
     write("ClipboardCommandBarUpdates.swift", "import Combine\nimport Foundation\nextension ClipboardPreviewContract {\n"
           + "final class CommandSearch: CommandSearchFixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/CommandBar/CommandBarService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/CommandBar/CommandBarService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func observeClipboardSearch(", "    private func refreshClipboardSearch(",
                         "    private func stopClipboardSearch("])
@@ -819,7 +819,7 @@ def main():
           + "}\n}\n")
     write("CommandBarInputSource.swift", "import Foundation\n"
           + "extension CommandBarInputSourceContract {\nfinal class Service: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/CommandBar/CommandBarService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/CommandBar/CommandBarService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func adoptASCIIInputSource(",
                         "    private func restoreSuspendedInputSource(",
@@ -832,29 +832,29 @@ def main():
           + "var inputSourceID: String?\nvar ownInputSourceID: String?\n"
           + "var presented: [NotchNotice] = []\n"
           + "func show(_ notice: NotchNotice) { presented.append(notice) }\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Notch/NotchService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Notch/NotchService.swift", prefix)
                     .replace("    private ", "    ", 1) for prefix in [
                         "    func noteOwnInputSourceSwitch(", "    private func inputSourceChanged("])
           + "}\n}\n")
     write("CommandBarKillProcessOrder.swift", "import Foundation\n"
           + "extension CommandBarKillProcessOrderContract {\nfinal class Service: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarService.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarService.swift",
                         "    private func loadKillProcessEntries(").replace("private func", "func", 1)
           + "}\n}\nextension CommandBarKillProcessOrderContract.Processes {\n"
-          + declaration("Sources/Vorssaint/Services/KillProcess/KillProcessService.swift",
+          + declaration("Sources/Islet/Services/KillProcess/KillProcessService.swift",
                         "    var sortedEntries:")
           + "}\n")
     write("CommandBarTermination.swift", "import AppKit\nimport Foundation\n"
           + "extension CommandBarTerminationContract {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/App/AppDelegate.swift", "    func applicationShouldTerminate(")
+          + declaration("Sources/Islet/App/AppDelegate.swift", "    func applicationShouldTerminate(")
           + "}\n}\n")
-    feature_runtime = "Sources/Vorssaint/App/FeatureRuntime.swift"
+    feature_runtime = "Sources/Islet/App/FeatureRuntime.swift"
     write("FinderRelaunch.swift", "import Foundation\n"
           + "extension CommandBarTerminationContract {\nfinal class RelaunchHost: RelaunchFixture {\n"
           + declaration(feature_runtime, "    func relaunchApp(")
           + declaration(feature_runtime, "    func prepareRelaunchIfRequested(")
           + "}\n}\n")
-    ports = "Sources/Vorssaint/Services/PortManager/PortManagerService.swift"
+    ports = "Sources/Islet/Services/PortManager/PortManagerService.swift"
     write("PortManagerRefresh.swift", "import Darwin\nimport Foundation\n"
           + "extension PortManagerRefreshTests {\nfinal class Service: Fixture {\n"
           + declaration(ports, "    func refresh(")
@@ -863,15 +863,15 @@ def main():
           + "}\n}\n")
     write("URLCleanerPoll.swift", "import Foundation\n"
           + "extension RepositoryFeatureTests.URLCleanerPollHost {\n"
-          + declaration("Sources/Vorssaint/Services/URLCleanerService.swift",
+          + declaration("Sources/Islet/Services/URLCleanerService.swift",
                         "    private static func pollPasteboard(").replace("private static", "static", 1)
           + "}\n")
     write("ProcessName.swift", "import Foundation\n"
           + "extension ProcessNameContract {\nfinal class Lookup: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/ResponsibleProcess.swift", "    static func displayName(")
+          + declaration("Sources/Islet/Services/ResponsibleProcess.swift", "    static func displayName(")
           + "}\n}\n")
-    disk_sampler = "Sources/Vorssaint/Services/Metrics/DiskSampler.swift"
-    disk_alerts = "Sources/Vorssaint/Services/SystemMonitor/MonitorAlertService.swift"
+    disk_sampler = "Sources/Islet/Services/Metrics/DiskSampler.swift"
+    disk_alerts = "Sources/Islet/Services/SystemMonitor/MonitorAlertService.swift"
     evaluate_disk = declaration(disk_alerts, "    private func evaluateDisk(").replace("private func", "func", 1)
     if evaluate_disk.count("now: Date()") != 2:
         raise ValueError("Expected clocks for disk evaluation and notification completion")
@@ -890,10 +890,10 @@ def main():
           + evaluate_disk.replace("now: Date()", "now: Self.now") + "}\n")
     write("SystemMonitorCPU.swift", "import Darwin\nimport Foundation\n"
           + "extension SystemMonitorCPUTests {\nfinal class Monitor: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/SystemMonitor/SystemMonitor.swift",
+          + declaration("Sources/Islet/Services/SystemMonitor/SystemMonitor.swift",
                         "    private func readCPUUsage(").replace("private func", "func", 1)
           + "}\n}\n")
-    monitor = "Sources/Vorssaint/Services/SystemMonitor/SystemMonitor.swift"
+    monitor = "Sources/Islet/Services/SystemMonitor/SystemMonitor.swift"
     write("SystemMonitorPlan.swift", "import Foundation\n"
           + "extension SystemMonitorPlanTests {\n"
           + declaration(monitor, "struct SystemMonitorPanelNeeds")
@@ -903,26 +903,26 @@ def main():
           + "}\n"
           # What the panel and its details ask the monitor for, as shipped.
           + "enum MetricDetailKind {\n"
-          + "\n".join(line for line in declaration("Sources/Vorssaint/UI/MenuPanel/MetricDetailView.swift",
+          + "\n".join(line for line in declaration("Sources/Islet/UI/MenuPanel/MetricDetailView.swift",
                                                    "enum MetricDetailKind:").splitlines()
                       if line.startswith("    case "))
-          + "\n" + declaration("Sources/Vorssaint/UI/MenuPanel/MetricDetailView.swift", "    var monitorNeeds:",
+          + "\n" + declaration("Sources/Islet/UI/MenuPanel/MetricDetailView.swift", "    var monitorNeeds:",
                                scope="enum MetricDetailKind:")
           + "}\nfinal class Panel: PanelFixture {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift",
+          + declaration("Sources/Islet/UI/MenuPanel/MenuPanelView.swift",
                         "    private var monitorNeeds:").replace("private var", "var", 1)
           + "}\n}\n")
     write("SystemSectionBreakdown.swift", "import Foundation\n"
           + "extension SystemSectionBreakdownTests {\nfinal class Section: Fixture {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/SystemSection.swift",
+          + declaration("Sources/Islet/UI/MenuPanel/SystemSection.swift",
                         "    private func refreshBreakdown(").replace("private func", "func", 1)
-          + declaration("Sources/Vorssaint/UI/MenuPanel/SystemSection.swift",
+          + declaration("Sources/Islet/UI/MenuPanel/SystemSection.swift",
                         "    private func toggleCPUApps(").replace("private func", "func", 1)
           + "}\n}\n")
-    uninstall = "Sources/Vorssaint/Services/Uninstall/AppUninstaller.swift"
-    bar = "Sources/Vorssaint/Services/CommandBar/CommandBarService.swift"
-    for host, path in [("Settings", "Sources/Vorssaint/UI/Settings/URLCleanerSettings.swift"),
-                       ("Panel", "Sources/Vorssaint/UI/MenuPanel/PanelURLCleanerView.swift")]:
+    uninstall = "Sources/Islet/Services/Uninstall/AppUninstaller.swift"
+    bar = "Sources/Islet/Services/CommandBar/CommandBarService.swift"
+    for host, path in [("Settings", "Sources/Islet/UI/Settings/URLCleanerSettings.swift"),
+                       ("Panel", "Sources/Islet/UI/MenuPanel/PanelURLCleanerView.swift")]:
         write(f"URLCleanerManual{host}.swift", "import Foundation\n"
               + f"extension RepositoryFeatureTests.URLCleanerManual{host} {{\n"
               + "".join(declaration(path, prefix).replace("private ", "", 1)
@@ -934,9 +934,9 @@ def main():
               "    func activateQuickCard(", "    private func selectQuickEntry(",
               "    func copyQuickEntry(_ entry:", "    func copyQuickEntries("])
           + declaration(clipboard, "    private var anotherWindowHasKeys:").replace("private var", "var", 1)
-          + declaration("Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift",
+          + declaration("Sources/Islet/Services/Clipboard/ClipboardHistoryService.swift",
                         "    private func pasteIntoPreviousApp(").replace("private func", "func", 1)
-          + "".join(declaration("Sources/Vorssaint/Services/Clipboard/ClipboardHistoryService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Clipboard/ClipboardHistoryService.swift", prefix)
                     .replace("private func", "func", 1)
                     for prefix in ["    private func afterShelfLeaves(", "    private func shelfDidLeave(",
                                    "    private func pasteStillLands("])
@@ -952,27 +952,27 @@ def main():
           + declaration(clipboard, "private final class ClipboardPanelSizeLimit").replace(
               "private final class", "final class", 1)
           + "}\n")
-    paste_plain = "Sources/Vorssaint/Services/QuickTools/PastePlainService.swift"
+    paste_plain = "Sources/Islet/Services/QuickTools/PastePlainService.swift"
     write("PastePlain.swift", "import AppKit\nimport UniformTypeIdentifiers\n"
           + "extension PastePlainTests {\nfinal class Service: Fixture {\n"
           + "".join(declaration(paste_plain, prefix).replace("private func", "func", 1)
                     for prefix in ["    func performPastePlain()", "    private func pastePlain(",
                                    "    static func plainText("])
           + "}\n}\nextension PastePlainTests.OriginalPasteHost {\n"
-          + declaration("Sources/Vorssaint/Services/TransientPaste.swift", "    func pasteCurrentContents(")
+          + declaration("Sources/Islet/Services/TransientPaste.swift", "    func pasteCurrentContents(")
           + "}\n")
     write("URLCleanerSiteSwitch.swift", "import Foundation\n"
           + "extension RepositoryFeatureTests.URLCleanerSiteSwitchHost {\n"
-          + "".join(declaration("Sources/Vorssaint/UI/Settings/URLCleanerSettings.swift",
+          + "".join(declaration("Sources/Islet/UI/Settings/URLCleanerSettings.swift",
                                 prefix).replace("private ", "", 1)
                     for prefix in ["    private func addSite(", "    private func setSite(", "    private func remove("])
           + "}\n")
     write("ClipboardSource.swift", "import Foundation\n"
           + "extension ClipboardFeatureTests.SourceHost {\n"
-          + declaration("Sources/Vorssaint/Services/Clipboard/ClipboardIgnoredApps.swift",
+          + declaration("Sources/Islet/Services/Clipboard/ClipboardIgnoredApps.swift",
                         "    func sourceSinceLastCheck(")
           + "}\n")
-    disk_image = "Sources/Vorssaint/Services/DiskImageInstaller/DiskImageInstallerService.swift"
+    disk_image = "Sources/Islet/Services/DiskImageInstaller/DiskImageInstallerService.swift"
     write("DiskImageHomebrew.swift", "import Foundation\nimport Darwin\nextension DiskImageHomebrewTests {\n"
           + "".join(declaration(disk_image, prefix).replace("private struct", "struct", 1)
                     for prefix in ["    private struct FileIdentity:", "    private struct Candidate {",
@@ -983,21 +983,21 @@ def main():
                                    "    private static func isHomebrewImage(",
                                    "    private static func fileIdentity(", "    private static func validBundle("])
           + "}\n}\n")
-    cleaner = "Sources/Vorssaint/Services/URLCleanerService.swift"
+    cleaner = "Sources/Islet/Services/URLCleanerService.swift"
     write("URLCleanerRewrite.swift", "import AppKit\n"
           + "extension ClipboardFeatureTests.URLCleanerHost {\n"
           + "".join(declaration(cleaner, prefix).replace("private static", "static", 1) for prefix in [
               "    private static func pollPasteboard(", "    private static func writeToPasteboard("])
           + "}\n")
     write("CommandBarFeatureNames.swift", "import Foundation\nextension AppFeature {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/FeatureHubSettings.swift", "    func hubTitle(")
+          + declaration("Sources/Islet/UI/Settings/FeatureHubSettings.swift", "    func hubTitle(")
           + "}\n")
     write("CommandBarCatalogBuild.swift", "import Foundation\n"
           + "extension CommandBarFeatureTests.CatalogBuildHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func build(")
           + "}\n")
-    catalog_source = "Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift"
+    catalog_source = "Sources/Islet/Services/CommandBar/CommandBarCatalog.swift"
     write("CommandBarMicrophone.swift", "import Foundation\nimport Combine\n"
           + "extension CommandBarMicMuteTests.CommandBarCatalog {\n"
           + "static func build(automationDenied: Bool) -> [CommandBarEntry] {\n"
@@ -1007,50 +1007,50 @@ def main():
           + "".join(declaration(bar, prefix).replace("private ", "", 1) for prefix in [
               "    private func rebuildCatalog(", "    private func scheduleAnswerRefresh(",
               "    private func browseGroup("])
-          + declaration("Sources/Vorssaint/UI/CommandBar/CommandBarView.swift", "    private func accessibilityLabel(")
+          + declaration("Sources/Islet/UI/CommandBar/CommandBarView.swift", "    private func accessibilityLabel(")
               .replace("private ", "", 1)
           + "}\n")
     write("CommandBarCatalogSearch.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "struct CommandBarEntry:")
           + "enum CommandBarCatalogSearch {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func includingEnglishNames(")
           + "}\n")
     write("CommandBarCopyAnswer.swift", "import AppKit\n"
           + "extension CommandBarFeatureTests.CopyAnswerHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func answerEntry(")
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    private static func copyAnswer(").replace("private static", "static", 1)
           + "}\nextension CommandBarFeatureTests.CopyAnswerHost.Completion {\n"
           + declaration(bar, "    func completeSelection(")
           + "}\n")
     write("CommandBarRunScript.swift", "import Foundation\n"
           + "extension CommandBarFeatureTests.ScriptRunHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    private static func runScript(").replace("private static", "static", 1)
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarScriptRunner.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarScriptRunner.swift",
                         "final class CommandBarScriptRunner {")
           + "}\n")
     write("CommandBarSelection.swift", "import Foundation\nextension CommandBarSelectionTests {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarSupport.swift", "enum CommandBarText {")
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarSupport.swift", "enum CommandBarText {")
           + "final class Catalog: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func selectionEntries(")
           + "}\n}\n")
     write("CommandBarBrightness.swift", "import AppKit\n"
           + "extension CommandBarFeatureTests.BrightnessHost {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    private static func applyBrightness(").replace("private static", "static", 1)
           + "}\n")
     write("PointerScreen.swift", "import AppKit\n"
           + "extension PointerScreenContract.Screen {\n"
-          + declaration("Sources/Vorssaint/Core/AppKitExtensions.swift", "    static var withMouse:")
+          + declaration("Sources/Islet/Core/AppKitExtensions.swift", "    static var withMouse:")
           + "}\n")
     write("CommandBarEmojiBodies.swift", "import Foundation\n"
           + "extension CommandBarEmojiContract.Catalog {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift",
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift",
                         "    static func emojiEntries(")
           + "}\nextension CommandBarEmojiContract.Service {\n"
           + "".join(declaration(bar, prefix).replace("private func", "func", 1)
@@ -1058,7 +1058,7 @@ def main():
                                    "    private func recordUsage(", "    private func finish("])
           + "}\n")
     write("MixedStateCheckbox.swift", "import AppKit\nimport SwiftUI\n"
-          + declaration("Sources/Vorssaint/UI/SharedUI.swift", "struct MixedStateCheckbox:"))
+          + declaration("Sources/Islet/UI/SharedUI.swift", "struct MixedStateCheckbox:"))
     write("UninstallerFlow.swift", "import AppKit\nimport Carbon.HIToolbox\nimport Combine\n"
           + "extension UninstallerFlowTests {\n"
           + declaration(uninstall, "    enum Phase:")
@@ -1081,7 +1081,7 @@ def main():
               "    private func confirmUninstallReview(",
               "    private func finishUninstallReview()"])
           + "}\n}\nextension UninstallerFlowTests.Finder {\n"
-          + declaration("Sources/Vorssaint/Services/Finder/FinderCutPaste.swift", "    static func selectionURLs(")
+          + declaration("Sources/Islet/Services/Finder/FinderCutPaste.swift", "    static func selectionURLs(")
           + "}\n")
     # Run the whole selection and removal model. Only the platform inputs and
     # the final Trash destination are redirected into the disposable home.
@@ -1101,14 +1101,14 @@ def main():
         trash_model = trash_model.replace(system, fixture)
     write("UninstallerTrash.swift", "import AppKit\nimport Combine\nimport CoreServices\nimport Security\n"
           + "extension UninstallerTrashTests {\n" + trash_model
-          + "enum Watcher {\n" + declaration("Sources/Vorssaint/Services/Uninstall/TrashAppWatcher.swift",
+          + "enum Watcher {\n" + declaration("Sources/Islet/Services/Uninstall/TrashAppWatcher.swift",
                                             "    private func offer(").replace("private func offer(", "static func offer(")
           + "}\nfinal class Delegate: WindowHost {\n"
-          + declaration("Sources/Vorssaint/App/AppDelegate.swift", "    func openUninstaller(for ")
+          + declaration("Sources/Islet/App/AppDelegate.swift", "    func openUninstaller(for ")
           + "}\n}\n")
-    homebrew = "Sources/Vorssaint/Services/Homebrew/HomebrewManager.swift"
+    homebrew = "Sources/Islet/Services/Homebrew/HomebrewManager.swift"
     write("AppUpdatesOperationLog.swift", "extension HomebrewOperationLogRetentionTests.Updates {\n"
-          + declaration("Sources/Vorssaint/UI/AppUpdates/AppUpdatesListView.swift",
+          + declaration("Sources/Islet/UI/AppUpdates/AppUpdatesListView.swift",
                         "    private var operationLog:").replace("private var", "var", 1)
           + "}\n")
     write("HomebrewOwnership.swift", "import Foundation\n"
@@ -1135,10 +1135,10 @@ def main():
                         "    func hasStoredApplicationState(",
                         "    func removeApplicationState("])
           + "}\n}\n")
-    dock = "Sources/Vorssaint/Services/DockPreview/DockPreviewService.swift"
+    dock = "Sources/Islet/Services/DockPreview/DockPreviewService.swift"
     write("DockPreviewScroll.swift", "import AppKit\nimport SwiftUI\n"
           + "extension DockPreviewScrollTests {\n"
-          + declaration("Sources/Vorssaint/UI/Switcher/DockPreviewPanelView.swift",
+          + declaration("Sources/Islet/UI/Switcher/DockPreviewPanelView.swift",
                         "private struct DockPreviewPanelContent:").replace("private struct", "struct", 1)
           + "}\n")
     write("DockPreviewPosition.swift", "import CoreGraphics\nimport Foundation\n"
@@ -1152,7 +1152,7 @@ def main():
                                    "    private func clampedPanelFrame("])
           + "}\n")
     write("DockPreviewFrameRetry.swift", "import Foundation\nextension DockPreviewFrameRestorationTests {\n"
-          + declaration("Sources/Vorssaint/Services/DockPreview/DockPreviewFrameRestoration.swift",
+          + declaration("Sources/Islet/Services/DockPreview/DockPreviewFrameRestoration.swift",
                         "    private static func restore(").replace("private static func", "static func", 1)
           + "}\n")
     write("DockPreviewScope.swift", "import Foundation\nextension DockPreviewScopeTests.Service {\n"
@@ -1160,12 +1160,12 @@ def main():
                     for prefix in ["    private func syncSpaceObservation()",
                                    "    private func stopSpaceObservation()"])
           + "}\nextension DockPreviewScopeTests.WindowEnumerator {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowEnumerator.swift",
+          + declaration("Sources/Islet/Services/Switcher/WindowEnumerator.swift",
                         "    static func dockPreviewMayActivate(")
           + "}\n")
     write("PreviewCapturePause.swift", "import Foundation\n"
           + "extension SwitcherModelFeatureTests.PreviewProvider {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowPreviewProvider.swift",
+          + declaration("Sources/Islet/Services/Switcher/WindowPreviewProvider.swift",
                         "    private static func captureIsPaused(").replace("private static", "static", 1)
           + "}\n")
     write("DockAutohideInput.swift", "import CoreGraphics\nimport Foundation\nextension DockAutohideHoldTests.Service {\n"
@@ -1180,7 +1180,7 @@ def main():
     # The raw wheel tap runs as shipped: linear scrolling's cap, carry and
     # write-back, then the direction change. Only the services it asks and
     # the defaults it reads are fixtures.
-    directory = "Sources/Vorssaint/UI/Settings/SettingsDirectory.swift"
+    directory = "Sources/Islet/UI/Settings/SettingsDirectory.swift"
     write("ZoomSettingsDirectory.swift", "import Foundation\n"
           + declaration(directory, "struct SettingsSearchState:")
           + declaration(directory, "struct SettingsDirectoryItem:")
@@ -1189,17 +1189,17 @@ def main():
           + declaration(directory, "    static func searchItems(").replace("SuperKeyService.shared.source", ".capsLock")
               .replace("state: SettingsSearchState = .current", "state: SettingsSearchState")
           + "}\nextension SettingsFeatureTests.SearchCommands {\n"
-          + declaration("Sources/Vorssaint/Services/CommandBar/CommandBarCatalog.swift", "    private static func settingsEntries(")
+          + declaration("Sources/Islet/Services/CommandBar/CommandBarCatalog.swift", "    private static func settingsEntries(")
               .replace("private static func", "static func", 1)
           + "}\nextension SettingsFeatureTests.IslandSettings {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/NotchSettings.swift", "    private func revealDestination()")
+          + declaration("Sources/Islet/UI/Settings/NotchSettings.swift", "    private func revealDestination()")
               .replace("private func", "func", 1)
           + "}\n")
-    wheel_tap = declaration("Sources/Vorssaint/Services/ScrollInverter.swift", "    private func handle(type:",
+    wheel_tap = declaration("Sources/Islet/Services/ScrollInverter.swift", "    private func handle(type:",
                             scope="final class ScrollInverter:")
     if wheel_tap.count("AppFeature.linearScroll.isAvailable") != 1:
         raise ValueError("Expected one linear scrolling availability read in ScrollInverter.handle")
-    wheel = "Sources/Vorssaint/Services/ScrollInverter.swift"
+    wheel = "Sources/Islet/Services/ScrollInverter.swift"
     wheel_lifecycle = declaration(wheel, "    func syncWithPreferences()").replace(
         "ScrollDirectionPreferences()", "ScrollDirectionPreferences(defaults: UserDefaults.standard)")
     for setting in ["linearScrollWanted", "scrollSpeedWanted"]:
@@ -1208,17 +1208,17 @@ def main():
     write("LinearScrollTap.swift", "import CoreGraphics\nimport Foundation\nextension LinearScrollTapTests.Inverter {\n"
           + wheel_lifecycle + wheel_tap.replace("private func", "func", 1)
                      .replace("AppFeature.linearScroll.isAvailable", "AppFeature.linearScroll.isAvailable(in: defaults)")
-          + declaration("Sources/Vorssaint/Services/ScrollInverter.swift", "    func consumeZoom(")
-          + "".join(declaration("Sources/Vorssaint/Services/ScrollInverter.swift", prefix)
+          + declaration("Sources/Islet/Services/ScrollInverter.swift", "    func consumeZoom(")
+          + "".join(declaration("Sources/Islet/Services/ScrollInverter.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func postPinchZoomLocked(", "    private func endPinchZoomLocked()"])
-          + declaration("Sources/Vorssaint/Services/ScrollInverter.swift", "    static func directionApplied(to event:",
+          + declaration("Sources/Islet/Services/ScrollInverter.swift", "    static func directionApplied(to event:",
                         scope="final class ScrollInverter:")
           + "}\nextension LinearScrollTapTests.SideWheel {\n"
-          + declaration("Sources/Vorssaint/Services/MouseButtons/MouseButtonShortcutService.swift",
+          + declaration("Sources/Islet/Services/MouseButtons/MouseButtonShortcutService.swift",
                         "    private func sideWheelInput(for event:").replace("private func", "func", 1)
           + "}\n")
-    mouse_buttons = "Sources/Vorssaint/Services/MouseButtons/MouseButtonShortcutService.swift"
+    mouse_buttons = "Sources/Islet/Services/MouseButtons/MouseButtonShortcutService.swift"
     spaces_replay = declaration(mouse_buttons, "    private func replaySpacesPress(").replace("private func", "func", 1)
     write("MouseSpacesGestureTap.swift", "import AppKit\nimport ApplicationServices\nimport CoreGraphics\n"
           + "extension MouseSpacesGestureTapTests.Service {\n"
@@ -1232,11 +1232,11 @@ def main():
                          .replace("down.post(tap: .cgSessionEventTap)", "recordReplay(down)")
                          .replace("if let proxy {", "if proxy != nil {")
           + "}\n")
-    smooth = "Sources/Vorssaint/Services/SmoothScrollService.swift"
-    selection = "Sources/Vorssaint/Services/QuickTools/ScreenshotSelectionController.swift"
+    smooth = "Sources/Islet/Services/SmoothScrollService.swift"
+    selection = "Sources/Islet/Services/QuickTools/ScreenshotSelectionController.swift"
     write("ScrollZoomFocus.swift", "import AppKit\nimport ApplicationServices\n"
           + "extension ScrollZoomFocusTests {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/WindowActivator.swift", "    static func focusWindow(")
+          + declaration("Sources/Islet/Services/Switcher/WindowActivator.swift", "    static func focusWindow(")
           + "}\n")
     smooth_handler = declaration(smooth, "    private func handle(type:").replace("private func", "func", 1)
     smooth_handler = smooth_handler.replace("AppFeature.smoothScroll.isAvailable", "AppFeature.smoothScroll.isAvailable(in: UserDefaults.standard)")
@@ -1257,13 +1257,13 @@ def main():
           + "}\n")
     write("KeyboardDebounceTap.swift", "import ApplicationServices\nimport CoreGraphics\nimport Foundation\n"
           + "extension KeyboardDebounceTapTests.Service {\n"
-          + declaration("Sources/Vorssaint/Services/KeyboardDebounce/KeyboardDebounceService.swift",
+          + declaration("Sources/Islet/Services/KeyboardDebounce/KeyboardDebounceService.swift",
                         "    private func handle(type:").replace("private func", "func", 1)
           + "}\n")
     # Entire input/mute services retain their production control flow. Only
     # visibility, scheduling, defaults and HAL transport are replaced by fixtures.
-    input_source = "Sources/Vorssaint/Services/Audio/AudioInputDeviceManager.swift"
-    mute_source = "Sources/Vorssaint/Services/QuickTools/MicMuteService.swift"
+    input_source = "Sources/Islet/Services/Audio/AudioInputDeviceManager.swift"
+    mute_source = "Sources/Islet/Services/QuickTools/MicMuteService.swift"
     input_bodies = (declaration(input_source, "struct MixerInputDevice:")
                     + declaration(input_source, "final class AudioInputDeviceManager:")
                     + declaration(mute_source, "final class MicMuteService:"))
@@ -1276,7 +1276,7 @@ def main():
         input_bodies = input_bodies.replace("AudioObject" + operation + "(", "HAL." + operation + "(")
     write("MixerInputVolume.swift", "import Foundation\nimport Combine\nimport CoreAudio\nimport AudioToolbox\n"
           + "extension MixerInputVolumeContract {\n" + input_bodies + "}\n")
-    mixer = "Sources/Vorssaint/Services/Audio/AppVolumeMixer.swift"
+    mixer = "Sources/Islet/Services/Audio/AppVolumeMixer.swift"
     tap_scope = "private final class TapGainEngine:"
     tap_init = declaration(mixer, "    init?(objects:", scope=tap_scope)
     callback_start = "guard AudioDeviceCreateIOProcIDWithBlock(&ioProc, aggregateID, nil, { now, input, _, output, _ in\n"
@@ -1328,7 +1328,7 @@ def main():
           + "}\n")
     write("NotchAudioRing.swift", "import CoreAudio\nimport Foundation\n"
           + "extension NotchAudioRingContract {\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchAudioLevelService.swift",
+          + declaration("Sources/Islet/Services/Notch/NotchAudioLevelService.swift",
                         "private final class NotchAudioRing {").replace("private final class", "final class", 1)
           + "}\n")
     write("SoundOutputSwitch.swift", "import Foundation\n"
@@ -1422,7 +1422,7 @@ def main():
           + "}\n}\n"
           + "extension MixerOutputAdjustmentContract.Panel {\n"
           + "typealias NotchService = MixerOutputAdjustmentContract.NotchService\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/MixerSection.swift", "    private func setSystemOutputVolume(")
+          + declaration("Sources/Islet/UI/MenuPanel/MixerSection.swift", "    private func setSystemOutputVolume(")
             .replace("private func", "func", 1)
           + "}\n")
     write("MixerHeadphonesDisconnect.swift", "import CoreAudio\nimport Foundation\n"
@@ -1434,7 +1434,7 @@ def main():
           + "}\n")
     write("NotchVolumeRouting.swift", "import Foundation\nimport CoreGraphics\n"
           + "extension NotchVolumeRoutingTests {\nfinal class Service: State {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/Audio/PreciseVolumeRollerService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in [
                         "    private func routeVolumeKey(", "    private func routeNativeOutputKey(",
                         "    private func noteNativeVolumeKey(",
@@ -1443,7 +1443,7 @@ def main():
                         "    private func applyMonitorVolumeKey(", "    private func playFeedbackIfReady(",
                         "    private static func playVolumeClick("])
           + "}\n}\n")
-    mixer_section = "Sources/Vorssaint/UI/MenuPanel/MixerSection.swift"
+    mixer_section = "Sources/Islet/UI/MenuPanel/MixerSection.swift"
     write("MixerPercentKey.swift", "import AppKit\nimport SwiftUI\nextension MixerPercentKeyTests {\nfinal class Coordinator: Fixture {\n"
           + "".join(declaration(mixer_section, prefix).replace("private func", "func", 1) for prefix in [
               "        private func startMonitoringEscape()", "        private func finish(",
@@ -1452,7 +1452,7 @@ def main():
           + "".join(declaration(mixer_section, prefix).replace("private func", "func", 1) for prefix in [
               "    private func beginEditing()", "    private func commit() -> Bool"])
           + "}\n}\n")
-    cleaner = "Sources/Vorssaint/Services/Cleaner/JunkCleaner.swift"
+    cleaner = "Sources/Islet/Services/Cleaner/JunkCleaner.swift"
     write("CleanerEligibilityBodies.swift", "import Foundation\nextension CleanerEligibilityTests {\n"
           + declaration(cleaner, "    struct Item:")
           + declaration(cleaner, "    private static let leftoverRoots:", closing="]")
@@ -1483,7 +1483,7 @@ def main():
               "    func reset()", "    func scan(", "    func cleanSelected("])
           + "}\n}\n")
 
-    super_key = "Sources/Vorssaint/Services/SuperKey/SuperKeyService.swift"
+    super_key = "Sources/Islet/Services/SuperKey/SuperKeyService.swift"
     write("SuperKeyTap.swift", "import AppKit\nimport Carbon.HIToolbox\nimport CoreGraphics\nimport Foundation\n"
           + declaration(super_key, "enum SuperKeyMappingResult:")
           + "extension SuperKeyTapContract.State {\n"
@@ -1508,7 +1508,7 @@ def main():
                                    "    private func finishStart()"])
             .replace("CGEvent.tapCreate(", "Tap.create(")
           + "}\nfinal class ShortcutRecordingTap: RecordingState {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/ShortcutRecordingTap.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/ShortcutRecordingTap.swift", prefix)
                     .replace("private static func", "static func", 1)
                     for prefix in ["    static func begin(", "    static func resetSuperKey()", "    private static func handle("])
             .replace("CGEvent.tapCreate(", "Tap.create(")
@@ -1518,7 +1518,7 @@ def main():
     # keyboard and no run loop. Only the environment the bodies touch changes;
     # the drain logic itself — held-key routing, generation guards, settling — is read
     # from production on every build.
-    tap = "Sources/Vorssaint/Services/ShortcutRecordingTap.swift"
+    tap = "Sources/Islet/Services/ShortcutRecordingTap.swift"
     write("ShortcutRecordingTap.swift", "import ApplicationServices\nimport Carbon.HIToolbox\n"
           + "import CoreGraphics\nimport Foundation\n"
           + "enum ShortcutRecordingTapContract {\n"
@@ -1568,27 +1568,27 @@ def main():
 
     write("CleanerLastRun.swift", "import Foundation\nextension CleanerLastRunContract {\n"
           + "final class Scheduler: SchedulerState {\n"
-          + declaration("Sources/Vorssaint/Services/Cleaner/CleanerScheduler.swift", "    private func finishRun(")
+          + declaration("Sources/Islet/Services/Cleaner/CleanerScheduler.swift", "    private func finishRun(")
             .replace("private func", "func", 1)
           + "}\nfinal class Card: CardState {\n"
-          + declaration("Sources/Vorssaint/UI/Cleaner/CleanerView.swift", "    private var lastRunLine:")
+          + declaration("Sources/Islet/UI/Cleaner/CleanerView.swift", "    private var lastRunLine:")
             .replace("private var", "var", 1)
           + "}\n}\n")
 
-    updates = "Sources/Vorssaint/Services/AppUpdates/AppUpdatesService.swift"
+    updates = "Sources/Islet/Services/AppUpdates/AppUpdatesService.swift"
     write("AppUpdateHandoff.swift", "import Foundation\nextension AppUpdateHandoffTests {\n"
           + "final class Service: State {\n"
           + "".join(declaration(updates, prefix).replace("private func", "func", 1)
                     for prefix in ["    var updateHandoffPending:", "    private func handOff(",
                                    "    func applicationBecameActive()", "    func consumeUpdateHandoffReturn()"])
           + "}\n}\n")
-    loader = "Sources/Vorssaint/Services/AppUpdates/AppUpdateFeedLoader.swift"
+    loader = "Sources/Islet/Services/AppUpdates/AppUpdateFeedLoader.swift"
     # Only the network configuration, clock and declaration visibility change.
     # The loader, batch loop, catalog matching and fallback resolution stay verbatim.
     write("AppUpdates.swift", "import Foundation\nimport Darwin\nextension AppUpdatesContract {\n"
           + declaration(loader, "final class AppUpdateFeedLoader:")
           + "final class Service {\nlet workQueue = DispatchQueue(label: \"app-updates.contract\")\n"
-          + "let clock = Clock()\nstatic let ownPackageTokens: Set<String> = [\"vorssaint\", \"vorssaint@beta\", \"vorssaint-beta\"]\n"
+          + "let clock = Clock()\nstatic let ownPackageTokens: Set<String> = [\"islet\", \"islet@beta\", \"islet-beta\"]\n"
           + "static let onlineCatalogCacheLifetime: TimeInterval = 60 * 60\n"
           + "var onlineCatalogCache: (loadedAt: Foundation.Date, entries: [AppUpdatesSupport.CatalogEntry])?\n"
           + "lazy var catalogSession = URLSession(configuration: URLSessionConfiguration.ephemeral)\n"
@@ -1636,7 +1636,7 @@ def main():
           + declaration(adapter_entry, "func playbackPosition(").replace("func playbackPosition", "static func playbackPosition", 1)
           + declaration(adapter_entry, "func settlePosition(").replace("func settlePosition", "static func settlePosition", 1)
           + "}\n")
-    usage = "Sources/Vorssaint/Services/SystemMonitor/ProcessUsageService.swift"
+    usage = "Sources/Islet/Services/SystemMonitor/ProcessUsageService.swift"
     write("ProcessForceQuit.swift", "import Darwin\nimport Foundation\n"
           + "extension ProcessForceQuitTests {\n"
           + declaration(usage, "struct ProcessUsage:")
@@ -1649,14 +1649,14 @@ def main():
           + declaration(usage, "    private func groupedNetworkByApp(").replace("private func", "func", 1)
           + "}\n}\n")
     write("NotchActivationButton.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchWindowHost.swift", "final class NotchActivationButton:"))
+          + declaration("Sources/Islet/Services/Notch/NotchWindowHost.swift", "final class NotchActivationButton:"))
     write("NotchPanel.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchWindowHost.swift", "final class NotchPanel:"))
+          + declaration("Sources/Islet/Services/Notch/NotchWindowHost.swift", "final class NotchPanel:"))
     write("QuickTogglesAlert.swift", "import AppKit\nextension QuickTogglesAlertTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/QuickTogglesService.swift", "    func emptyTrash()")
+          + declaration("Sources/Islet/Services/QuickTools/QuickTogglesService.swift", "    func emptyTrash()")
           + "}\n}\n")
-    quit_panel = "Sources/Vorssaint/Services/QuickTools/QuitAppsPanelController.swift"
-    quit_service = "Sources/Vorssaint/Services/QuickTools/QuickTogglesService.swift"
+    quit_panel = "Sources/Islet/Services/QuickTools/QuitAppsPanelController.swift"
+    quit_service = "Sources/Islet/Services/QuickTools/QuickTogglesService.swift"
     write("QuitAppsRuntime.swift", "import AppKit\nimport Carbon.HIToolbox\nimport Combine\nimport SwiftUI\n"
           + "extension QuitAppsRuntimeTests {\n"
           + declaration(quit_panel, "final class QuitAppsPanelController {")
@@ -1669,15 +1669,15 @@ def main():
                     for prefix in ["    func showQuitApps(", "    func quitAllApps(", "    func quitApp(",
                                    "    private static func candidate(", "    func frontmostAppPID()"])
           + "}\nfinal class AppDelegate {\nvar panelActivationSource: NSRunningApplication?\n"
-          + declaration("Sources/Vorssaint/App/AppDelegate.swift", "    var panelActivationSourcePID:")
+          + declaration("Sources/Islet/App/AppDelegate.swift", "    var panelActivationSourcePID:")
           + "}\nstruct Editor {\n"
-          + availability_declaration("Sources/Vorssaint/UI/Settings/RadialMenuSettings.swift",
+          + availability_declaration("Sources/Islet/UI/Settings/RadialMenuSettings.swift",
                                      "    private var availableQuickToggles:").replace("private var", "var", 1)
           + "}\n}\n")
     write("OverlayPanelDeclaration.swift", "import AppKit\n"
-          + declaration("Sources/Vorssaint/UI/OverlayPanel.swift", "class OverlayPanel:"))
-    shelf = "Sources/Vorssaint/Services/Shelf/ShelfService.swift"
-    shelf_tiles = "Sources/Vorssaint/UI/Shelf/ShelfTilesView.swift"
+          + declaration("Sources/Islet/UI/OverlayPanel.swift", "class OverlayPanel:"))
+    shelf = "Sources/Islet/Services/Shelf/ShelfService.swift"
+    shelf_tiles = "Sources/Islet/UI/Shelf/ShelfTilesView.swift"
     write("ShelfDragCompletion.swift", "import AppKit\n\nextension ShelfDragCompletionContract {\n"
           + "final class Service {\nstatic var shared = Service()\n"
           + declaration(shelf, "    struct Item:")
@@ -1739,9 +1739,9 @@ def main():
           + declaration(shelf_tiles, "    private func updateIcon(").replace("private func", "func", 1)
           + declaration(shelf_tiles, "    private func addStackBackplates(")
           + "}\n")
-    notch = "Sources/Vorssaint/Services/Notch/NotchService.swift"
+    notch = "Sources/Islet/Services/Notch/NotchService.swift"
     write("NotchFullscreen.swift", "import CoreGraphics\nimport Foundation\nextension NotchFullscreenTests {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
+          + declaration("Sources/Islet/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
           + "final class Service: State {\n"
           + declaration(notch, "    var acceptsUserInteraction: Bool {")
           + declaration(notch, "    var acceptsSystemFeedback: Bool {")
@@ -1749,12 +1749,12 @@ def main():
           + declaration(notch, "    private func fullscreenEnvironmentDidChange()").replace("private func", "func", 1)
           + "}\nfinal class PreciseVolumeRollerService: VolumeState {\n"
           + "static let shared = PreciseVolumeRollerService()\n"
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    func syncWithPreferences()")
-          + declaration("Sources/Vorssaint/Services/Audio/PreciseVolumeRollerService.swift", "    private func renewNativeKeyDrain(")
+          + declaration("Sources/Islet/Services/Audio/PreciseVolumeRollerService.swift", "    func syncWithPreferences()")
+          + declaration("Sources/Islet/Services/Audio/PreciseVolumeRollerService.swift", "    private func renewNativeKeyDrain(")
               .replace("private func", "func", 1)
           + "}\n}\n")
     write("NotchNotice.swift", "import AppKit\n" + declaration(notch, "struct NotchNotice:"))
-    agent_view = "Sources/Vorssaint/UI/Notch/NotchAgentsView.swift"
+    agent_view = "Sources/Islet/UI/Notch/NotchAgentsView.swift"
     write("NotchAgentLimitReading.swift", "import SwiftUI\nextension NotchAgentLimitReadingTests {\n"
           # Seed chart selection in the offscreen host without sending pointer events.
           + "".join(declaration(agent_view, "private struct " + name + ":").replace("private struct", "struct", 1)
@@ -1763,7 +1763,7 @@ def main():
                                  "NotchAgentShareCard"])
           + declaration(agent_view, "private struct NotchAgentInlineLabel:")
           + "}\n")
-    recorder = "Sources/Vorssaint/Services/Recorder/RecorderEditorController.swift"
+    recorder = "Sources/Islet/Services/Recorder/RecorderEditorController.swift"
     write("RecorderZoomAiming.swift", "import Foundation\nimport Combine\n"
           + "extension RecorderZoomAimingTests {\nfinal class Model: State {\n"
           + declaration(recorder, "    @Published var document:").replace("@Published var", "override var", 1)
@@ -1787,27 +1787,27 @@ def main():
           + declaration(notch, "    func showVolume(").replace("    func", "    @discardableResult func", 1)
           + declaration(notch, "    func showCurrentVolume(").replace("    func", "    @discardableResult func", 1)
           + "}\n}\n")
-    scratchpad_service = "Sources/Vorssaint/Services/QuickTools/ScratchpadService.swift"
-    scratchpad_view = "Sources/Vorssaint/UI/Notch/NotchScratchpadView.swift"
-    scratchpad_reading = "Sources/Vorssaint/UI/Scratchpad/ScratchpadView.swift"
+    scratchpad_service = "Sources/Islet/Services/QuickTools/ScratchpadService.swift"
+    scratchpad_view = "Sources/Islet/UI/Notch/NotchScratchpadView.swift"
+    scratchpad_reading = "Sources/Islet/UI/Scratchpad/ScratchpadView.swift"
     write("NotchCompact.swift", "import AppKit\nimport AVFoundation\nimport Carbon.HIToolbox\nimport SwiftUI\nextension NotchCompactTests {\n"
-          + declaration("Sources/Vorssaint/UI/CameraPreview/CameraPreviewView.swift", "private struct CameraLayerView:")
+          + declaration("Sources/Islet/UI/CameraPreview/CameraPreviewView.swift", "private struct CameraLayerView:")
               .replace("private struct CameraLayerView", "struct CameraLayerView", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCameraView.swift", "struct NotchCameraView:")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCameraView.swift", "struct NotchCameraStopButton:")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "private struct NotchCalendarEventRow:")
+          + declaration("Sources/Islet/UI/Notch/NotchCameraView.swift", "struct NotchCameraView:")
+          + declaration("Sources/Islet/UI/Notch/NotchCameraView.swift", "struct NotchCameraStopButton:")
+          + declaration("Sources/Islet/UI/Notch/NotchCalendarView.swift", "private struct NotchCalendarEventRow:")
               .replace("private struct", "struct", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "private struct NotchCountdownChoice:")
+          + declaration("Sources/Islet/UI/Notch/NotchCalendarView.swift", "private struct NotchCountdownChoice:")
               .replace("private struct", "struct", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchComponents.swift", "struct NotchRail<")
-          + declaration("Sources/Vorssaint/UI/PlainTextEditor.swift", "struct PlainTextEditor:")
+          + declaration("Sources/Islet/UI/Notch/NotchComponents.swift", "struct NotchRail<")
+          + declaration("Sources/Islet/UI/PlainTextEditor.swift", "struct PlainTextEditor:")
               .replace("        private func moveLine(", "        func moveLine(", 1)
           + declaration(scratchpad_view, "struct NotchScratchpadView:")
           + "".join(declaration(scratchpad_reading, prefix) for prefix in [
               "struct MarkdownPreview:", "final class TaskBoxAttachment:", "final class TaskPreviewTextView:"])
           + "}\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchCalendarView.swift", "extension NotchCalendarColor {")
-          + declaration("Sources/Vorssaint/UI/PlainTextLineMover.swift", "enum PlainTextLineMover")
+          + declaration("Sources/Islet/UI/Notch/NotchCalendarView.swift", "extension NotchCalendarColor {")
+          + declaration("Sources/Islet/UI/PlainTextLineMover.swift", "enum PlainTextLineMover")
           + "extension NotchCompactTests.ScratchpadService {\n"
           + declaration(scratchpad_service, "    func clear(")
           + declaration(scratchpad_service, "    func toggleTask(")
@@ -1816,22 +1816,22 @@ def main():
           + "}\nextension NotchCompactTests.Embedded {\n"
           + declaration(scratchpad_view, "    private func focusEditor(").replace("private func", "func", 1)
           + "}\nextension NotchCompactTests.Page {\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "    private var pageSize:")
+          + declaration("Sources/Islet/UI/Notch/NotchView.swift", "    private var pageSize:")
               .replace("private var", "var", 1).replace("NotchSupport.controls()", "controls")
               .replace("NotchTimerService.shared", "NotchCompactTests.NotchTimerService.shared")
               .replace("NotchTimerSupport.savedMode()", "timerMode")
-          + declaration("Sources/Vorssaint/UI/Notch/NotchView.swift", "    private var headerFeedback:")
+          + declaration("Sources/Islet/UI/Notch/NotchView.swift", "    private var headerFeedback:")
               .replace("private var", "var", 1).replace("NotchSupport.controls()", "controls")
               .replace("BrightnessService.shared.islandSliderShowsFocusedDisplay", "brightnessSlider")
           + "}\n")
-    update = "Sources/Vorssaint/Services/Update/UpdateService.swift"
-    update_view = "Sources/Vorssaint/UI/Notch/NotchUpdateControl.swift"
+    update = "Sources/Islet/Services/Update/UpdateService.swift"
+    update_view = "Sources/Islet/UI/Notch/NotchUpdateControl.swift"
     write("NotchUpdate.swift", "import AppKit\nimport SwiftUI\nimport Combine\nextension NotchUpdateTests {\n"
           + "final class UpdateService: ObservableObject {\nstatic let shared = UpdateService()\n"
           + declaration(update, "    enum State:")
           + "@Published var state: State = .idle\n}\n"
           + "final class L10n: ObservableObject {\nstatic let shared = L10n()\n@Published var language = AppLanguage.enUS\n"
-          + declaration("Sources/Vorssaint/Core/Localization.swift", "    var s: Strings")
+          + declaration("Sources/Islet/Core/Localization.swift", "    var s: Strings")
           + "}\nfinal class Service: State {\n"
           + declaration(notch, "    func showUpdate()")
           + "}\n"
@@ -1841,13 +1841,13 @@ def main():
           + "final class Service: Fixture {\n"
           + declaration(update, "    private func launchAdminInstaller(").replace("private ", "", 1)
           + "}\n}\n")
-    highlights = "Sources/Vorssaint/UI/UpdateHighlightsView.swift"
+    highlights = "Sources/Islet/UI/UpdateHighlightsView.swift"
     write("UpdateHighlights.swift", "import AppKit\nimport SwiftUI\nextension UpdateHighlightsTests {\n"
           + "".join(declaration(highlights, prefix) for prefix in [
               "struct UpdateHighlightsView:", "enum UpdateHighlightsLayout", "private struct UpdateHighlightsGIF:"])
               .replace("private struct UpdateHighlightsGIF", "struct UpdateHighlightsGIF")
           + "}\n")
-    canvas = "Sources/Vorssaint/Services/Notch/NotchWindowHost.swift"
+    canvas = "Sources/Islet/Services/Notch/NotchWindowHost.swift"
     write("NotchMissionControlPolling.swift", "import Foundation\n"
           + "extension NotchMissionControlPollingTests {\nfinal class Host: State {\n"
           + "".join(declaration(canvas, prefix).replace("    private ", "    ", 1) for prefix in [
@@ -1947,7 +1947,7 @@ def main():
     write("NotchClickElsewhere.swift", "import AppKit\nextension NotchClickElsewhereTests {\nfinal class Service: State {\n"
           + declaration(notch, "    private func clickedElsewhere(").replace("    private ", "    ", 1)
           + "}\nfinal class Preview: PreviewState {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotQuickPreviewController.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotQuickPreviewController.swift",
                         "    private func dismissForClickElsewhere(").replace("    private ", "    ", 1)
           + "}\n}\n")
     write("NotchScreenRefresh.swift", "import Foundation\n\nextension NotchScreenRefreshContract {\nfinal class Service: State {\n"
@@ -2064,8 +2064,8 @@ def main():
           + declaration(canvas, "    func setMouseEventsIgnored(")
           + declaration(canvas, "    private func restoreFromMissionControl(").replace("private func", "func", 1)
           + "}\n")
-    metric_view = "Sources/Vorssaint/UI/MenuPanel/MetricDetailView.swift"
-    renderer = "Sources/Vorssaint/App/MenuBarRenderer.swift"
+    metric_view = "Sources/Islet/UI/MenuPanel/MetricDetailView.swift"
+    renderer = "Sources/Islet/App/MenuBarRenderer.swift"
     # Keep the battery branch and its real drawing path intact; unrelated
     # monitor readings are outside this isolated warning-color contract.
     battery_segments = declaration(renderer, "    private static func blockSegments(")
@@ -2086,10 +2086,10 @@ def main():
     if connection not in battery_warning:
         raise ValueError("Expected the battery warning's power connection")
     battery_warning = battery_warning.replace(connection, connection[:-1] + ", in: ReviewDefaults.current)")
-    spacing = "Sources/Vorssaint/App/MenuBarSpacingSupport.swift"
+    spacing = "Sources/Islet/App/MenuBarSpacingSupport.swift"
     write("MenuBarBatteryWarning.swift", "import AppKit\nextension MenuBarBatteryWarningTests {\n"
-          + declaration("Sources/Vorssaint/Services/SystemMonitor/SystemMonitor.swift", "enum MemoryPressure {")
-          + declaration("Sources/Vorssaint/Services/Metrics/PowerSampler.swift", "struct PowerReading {")
+          + declaration("Sources/Islet/Services/SystemMonitor/SystemMonitor.swift", "enum MemoryPressure {")
+          + declaration("Sources/Islet/Services/Metrics/PowerSampler.swift", "struct PowerReading {")
           + declaration(renderer, "enum MenuBarSegment {")
           + declaration(renderer, "enum MenuBarBlockStyle {")
           + "".join(declaration(spacing, prefix).replace("UserDefaults.standard", "ReviewDefaults.current!")
@@ -2160,7 +2160,7 @@ def main():
           + "}\n}\n")
     write("ShelfDropRouting.swift", "import AppKit\n\nextension ShelfDropRoutingContract {\n"
           + declaration(canvas, "struct NotchFileDropActions {")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "struct NotchMediaSession:")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "struct NotchMediaSession:")
           + "final class ShelfService: ShelfState {\nstatic var shared = ShelfService()\n"
           + declaration(shelf, "    func acceptDrop(pasteboard:")
           + declaration(shelf, "    func accept(draggingInfo:")
@@ -2168,13 +2168,13 @@ def main():
           + declaration(shelf, "    func fileURLs(from")
           + declaration(shelf, "    private func unique(")
           + "}\nfinal class NotchFileToolsService: FileToolsState {\nstatic var shared = NotchFileToolsService()\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    var offersMediaDrop:")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    var canAcceptMediaDrop:")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func mediaDropContent(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func openMediaDrop(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func updateMediaHeight(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func hideMedia(")
-          + declaration("Sources/Vorssaint/Services/Notch/NotchFileToolsService.swift", "    func showMedia(")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "    var offersMediaDrop:")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "    var canAcceptMediaDrop:")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "    func mediaDropContent(")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "    func openMediaDrop(")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "    func updateMediaHeight(")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "    func hideMedia(")
+          + declaration("Sources/Islet/Services/Notch/NotchFileToolsService.swift", "    func showMedia(")
           + "}\nfinal class Notch: NotchState {\n"
           + declaration(notch, "    func canAcceptFileDrop(")
           + declaration(notch, "    func beginFileDrop(")
@@ -2196,9 +2196,9 @@ def main():
           + "final class Expansion { var features: [FeatureGroup: Set<AppFeature>] = [:] }\n"
           + "struct ShortcutsPage {\nlet state: Expansion\n"
           + "var expandedFeatures: [FeatureGroup: Set<AppFeature>] { get { state.features } nonmutating set { state.features = newValue } }\n"
-          + declaration("Sources/Vorssaint/UI/Settings/ShortcutsSettings.swift", "    private func expansionBinding(").replace("private func", "func", 1)
+          + declaration("Sources/Islet/UI/Settings/ShortcutsSettings.swift", "    private func expansionBinding(").replace("private func", "func", 1)
           + "}\n}\n")
-    settings_card = "Sources/Vorssaint/UI/Settings/SettingsCard.swift"
+    settings_card = "Sources/Islet/UI/Settings/SettingsCard.swift"
     text_inset = next(line for line in (ROOT / settings_card).read_text().splitlines()
                       if line.startswith("let settingsRowTextInset:"))
     # The Features page's wording and route live outside the tests, so the
@@ -2221,20 +2221,20 @@ def main():
           + "var text: NotchStrings { FeatureStrings.notch(language) }\n"
           + "var editor: NotchEditorStrings { FeatureStrings.notchEditor(language) }\n"
           + 'var body: some View { destination(title, symbol: "tray.full", value: .constant(true)) }\n'
-          + declaration("Sources/Vorssaint/UI/Settings/NotchSettings.swift", "    private func destination(")
+          + declaration("Sources/Islet/UI/Settings/NotchSettings.swift", "    private func destination(")
           # The clipboard's entry size, its value as Settings stored it.
           + "}\nstruct ClipboardEntrySize: View {\nlet language: AppLanguage\n"
           + "@State var clipboardCardSize = NotchClipboardCardSize.comfortable.rawValue\n"
           + "var size: NotchClipboardSizeStrings { FeatureStrings.notchClipboardSize(language) }\n"
           + "var body: some View {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/NotchSettings.swift",
+          + declaration("Sources/Islet/UI/Settings/NotchSettings.swift",
                         '                    SettingsChoiceRow(symbol: "rectangle.compress.vertical"')
           + "}\n"
           + "}\nstruct Limits: View {\nlet language: AppLanguage\n"
           + "@State var limitDisplay = NotchAgentLimitDisplay.remaining.rawValue\n"
           + "var text: NotchAgentStrings { FeatureStrings.notchAgents(language) }\n"
           + "var body: some View {\n"
-          + declaration("Sources/Vorssaint/UI/Settings/NotchAgentsSettings.swift",
+          + declaration("Sources/Islet/UI/Settings/NotchAgentsSettings.swift",
                         "            SettingsChoiceRow(symbol: NotchAgentCard.limits.symbol")
           + "}\n}\n"
           # The AI agents card's menu rows, each with the indent it has there.
@@ -2247,7 +2247,7 @@ def main():
                     + "var text: NotchAgentStrings { FeatureStrings.notchAgents(language) }\n"
                     + "var locale: Locale { language.formattingLocale() }\n"
                     + "var body: some View {\nGroup {\n"
-                    + declaration("Sources/Vorssaint/UI/Settings/NotchAgentsSettings.swift", prefix)
+                    + declaration("Sources/Islet/UI/Settings/NotchAgentsSettings.swift", prefix)
                     + "}\n" + (".padding(.leading, settingsRowTextInset)\n" if indented else "") + "}\n}\n"
                     for name, prefix, indented in [
                         ("Readout", '                SettingsMenuRow(symbol: "camera.metering.center.weighted"', True),
@@ -2257,7 +2257,7 @@ def main():
                         ("LimitFocus", '            SettingsMenuRow(symbol: "rectangle.topthird.inset.filled"', False)])
           + "}\n")
     # The clipboard page's size, keys, pointer and highlight handling, on a page that only keeps their state.
-    clipboard_view = "Sources/Vorssaint/UI/Notch/NotchClipboardView.swift"
+    clipboard_view = "Sources/Islet/UI/Notch/NotchClipboardView.swift"
     write("NotchClipboardPage.swift", "import SwiftUI\nextension NotchClipboardPageTests {\n"
           + "@MainActor final class Page {\nstruct ClipboardHistoryEntry {\nlet id: UUID\nvar text = \"\"\nvar isPinned = false\n"
           + "var cardPreview: String { HistoryEntry(text: text).cardPreview }\n}\n"
@@ -2278,8 +2278,8 @@ def main():
               "    private func openText(", "    private func searchHighlight(", "    private func follow(",
               "    private func thumbnail<"])
           + "}\n}\n")
-    media_workspace = "Sources/Vorssaint/UI/Media/MediaWorkspaceView.swift"
-    menu_panel = "Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift"
+    media_workspace = "Sources/Islet/UI/Media/MediaWorkspaceView.swift"
+    menu_panel = "Sources/Islet/UI/MenuPanel/MenuPanelView.swift"
     write("MediaWorkspaceLayout.swift", "import AppKit\nimport SwiftUI\nimport UniformTypeIdentifiers\n"
           + declaration(menu_panel, "private struct OverlayScrollView<")
           + declaration(menu_panel, "private final class HeightReportingHostingView<")
@@ -2321,7 +2321,7 @@ def main():
           + "var selectedTool: MediaTool { get { fixture.tool } nonmutating set { fixture.tool = newValue } }\n"
           + declaration(media_workspace, "    private var selectedToolBinding:").replace("private var", "var", 1)
           + "}\nfinal class FileView: HeightState {\n"
-          + declaration("Sources/Vorssaint/UI/Notch/NotchFilesView.swift", "    private func mediaHeightChanged(").replace("private func", "func", 1)
+          + declaration("Sources/Islet/UI/Notch/NotchFilesView.swift", "    private func mediaHeightChanged(").replace("private func", "func", 1)
           + "}\n}\n")
     write("MediaDialogHost.swift", "import AppKit\n\nextension MediaDialogHostContract {\nstruct Dialogs {\n"
           + "let workspace: DialogState\nvar selectedTool: MediaTool { workspace.tool }\n"
@@ -2334,10 +2334,10 @@ def main():
           + "struct Chip: View {\n@ObservedObject var model: Model\nlet strings = Strings()\n"
           + "var exportProgressLabel: String { strings.exportingLabel }\n"
           + "var body: some View { exportProgressChip }\n"
-          + declaration("Sources/Vorssaint/UI/Recorder/RecorderEditorView.swift", "    private var exportProgressChip:")
+          + declaration("Sources/Islet/UI/Recorder/RecorderEditorView.swift", "    private var exportProgressChip:")
           + "}\n}\n")
-    switcher = "Sources/Vorssaint/UI/Switcher/SwitcherView.swift"
-    switcher_service = "Sources/Vorssaint/Services/Switcher/AppSwitcher.swift"
+    switcher = "Sources/Islet/UI/Switcher/SwitcherView.swift"
+    switcher_service = "Sources/Islet/Services/Switcher/AppSwitcher.swift"
     # Exercise the input and close paths themselves, with only OS effects,
     # layout and scheduling supplied by the fixture. No app windows are shown.
     click_bodies = re.findall(
@@ -2481,9 +2481,9 @@ def main():
           + declaration(switcher, "    private var searchChipLabel:").replace("private ", "", 1)
           + declaration(switcher, "    private var searchChipPlacement:").replace("private ", "", 1)
           + "}\n")
-    service = "Sources/Vorssaint/Services/QuickTools/QuickLauncherService.swift"
-    view = "Sources/Vorssaint/UI/QuickLauncher/QuickLauncherView.swift"
-    panel_layout = (ROOT / "Sources/Vorssaint/UI/MenuPanel/PanelLayout.swift").read_text()
+    service = "Sources/Islet/Services/QuickTools/QuickLauncherService.swift"
+    view = "Sources/Islet/UI/QuickLauncher/QuickLauncherView.swift"
+    panel_layout = (ROOT / "Sources/Islet/UI/MenuPanel/PanelLayout.swift").read_text()
     protocol = next(line for line in panel_layout.splitlines() if line.startswith("protocol PanelOrderItem:"))
     write("QuickLauncherBodies.swift", "import Foundation\nimport Carbon.HIToolbox\n" + protocol + "\n\nextension QuickLauncherContract {\n"
           + declaration(service, "enum QuickLauncherItem:")
@@ -2509,36 +2509,36 @@ def main():
           + "extension QuickLauncherContract.State {\n" + declaration(mute_source, "    var controlSymbol:") + "}\n")
     # The panel's tabs and the rows they hold, as shipped. PanelOrderItem is
     # declared once, in QuickLauncherBodies.swift above.
-    menu_panel = "Sources/Vorssaint/UI/MenuPanel/MenuPanelView.swift"
+    menu_panel = "Sources/Islet/UI/MenuPanel/MenuPanelView.swift"
     write("MenuPanelSectionGates.swift", "import Foundation\n\nextension MenuPanelSectionGateContract {\n"
-          + declaration("Sources/Vorssaint/UI/MenuPanel/PanelLayout.swift", "enum PanelSectionID:")
+          + declaration("Sources/Islet/UI/MenuPanel/PanelLayout.swift", "enum PanelSectionID:")
           + "".join(declaration(menu_panel, prefix).replace("private enum", "enum", 1)
                     for prefix in ["private enum UtilityPanelItem:", "private enum ControlPanelItem:",
                                    "private enum ControlCategory:"])
-          + declaration("Sources/Vorssaint/Services/QuickTools/QuickTogglesService.swift", "enum QuickToggleAction:")
+          + declaration("Sources/Islet/Services/QuickTools/QuickTogglesService.swift", "enum QuickToggleAction:")
           + "}\n")
 
     # The Developer probe's modes and argument check, outside its development-only file.
-    probe = "Sources/Vorssaint/Support/NotchPresentationProbe.swift"
+    probe = "Sources/Islet/Support/NotchPresentationProbe.swift"
     write("NotchPresentationProbeArguments.swift", "import Foundation\n\nextension NotchPresentationProbeArgumentTests {\n"
           + "enum Probe {\n"
           + "".join(declaration(probe, prefix, scope="enum NotchPresentationProbe {")
                     for prefix in ["    enum Mode:", "    static func isRequested("])
           + "}\n}\n")
 
-    preview = "Sources/Vorssaint/Services/QuickTools/ScreenshotQuickPreviewController.swift"
-    screen_text = "Sources/Vorssaint/Services/QuickTools/ScreenTextService.swift"
+    preview = "Sources/Islet/Services/QuickTools/ScreenshotQuickPreviewController.swift"
+    screen_text = "Sources/Islet/Services/QuickTools/ScreenTextService.swift"
     write("ScreenshotOCRControl.swift", "import AppKit\nimport SwiftUI\n"
           + "extension ScreenshotOCRControlTests {\n"
           + declaration(preview, "final class ScreenshotQuickPreviewModel:")
           + declaration(preview, "private struct ScreenshotQuickPreviewView:").replace("private struct", "struct", 1)
           + declaration(preview, "private struct ScreenshotPreviewActionStyle:").replace("private struct", "struct", 1)
-          + declaration("Sources/Vorssaint/UI/Notch/NotchComponents.swift", "struct NotchButtonStyle:")
+          + declaration("Sources/Islet/UI/Notch/NotchComponents.swift", "struct NotchButtonStyle:")
           + "enum ScreenshotQuickPreviewController {\n"
           + declaration(preview, "    enum Action {")
-          + declaration(preview, "    fileprivate static func size(").replace("fileprivate", "", 1)
+          + "    static let size = CGSize(width: 350, height: 210)\n"
           + "}\n}\nextension View {\n"
-          + declaration("Sources/Vorssaint/UI/Screenshot/ScreenshotEditorView.swift", "    func screenshotSafeHelp(")
+          + declaration("Sources/Islet/UI/Screenshot/ScreenshotEditorView.swift", "    func screenshotSafeHelp(")
               .replace("    func", "    @ViewBuilder\n    func", 1)
           + "}\n")
     write("ScreenTextCompletion.swift", "import Foundation\n"
@@ -2549,37 +2549,12 @@ def main():
                                    "    func suspend()", "    private func cancelSession()",
                                    "    enum Outcome:"])
           + "}\n}\n")
-    write("ScreenshotShareCompletion.swift", "import Foundation\n"
-          + "extension ScreenshotShareCompletionTests {\nfinal class Controller: State {\n"
-          + "".join(declaration(preview, prefix).replace("private func", "func", 1)
-                    for prefix in ["    func shareLink()", "    private func performShare(",
-                                   "    private func copySharedLink()", "    private func scheduleAutoDismiss(",
-                                   "    private func copyText()"])
-          + "}\nfinal class Editor: EditorState {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift",
-                        "    func share(duration:")
-          + "}\n@MainActor final class CreationGate: CreationState {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotShareService.swift",
-                        "    func createLink(pngData:")
-          + "}\n}\n")
-    screenshot_service = "Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift"
+    screenshot_service = "Sources/Islet/Services/QuickTools/ScreenshotService.swift"
     write("ScreenshotAutoCopy.swift", "import Foundation\nextension ScreenshotAutoCopyTests {\n"
           + "@MainActor final class Service: State {\n"
           + "".join(declaration(screenshot_service, prefix).replace("private func", "func", 1)
                     for prefix in ["    private func cancelPendingAutoCopy()",
                                    "    private func autoCopy("])
-          + "}\n}\n")
-    write("ScreenshotShortcutCompletion.swift", "import Foundation\n"
-          + "extension ScreenshotShareCompletionTests {\n@MainActor final class Uploader: UploadState {\n"
-          + "".join(declaration(screenshot_service, prefix).replace("private func", "func", 1)
-                    .replace("uploadShortcutEnabled()", "uploadShortcutEnabled(in: defaults)")
-                    .replace("retainsLatestCapture()", "retainsLatestCapture(in: defaults)")
-                    for prefix in ["    private func uploadLastCapture()", "    private func copyUploadedLink(",
-                                   "    func openEditor(with", "    func editorDidClose(",
-                                   "    private func invalidateLatestCaptureUploads()",
-                                   "    private func beginLatestCapture(", "    private func discardLatestCapture(",
-                                   "    private func withholdLatestCapture()", "    private func syncLatestCapture(",
-                                   "    func afterAutoCopy("])
           + "}\n}\n")
     write("ScreenshotAutoShelf.swift", "import Foundation\n"
           + "extension ScreenshotAutoShelfTests {\n@MainActor final class Service: State {\n"
@@ -2596,8 +2571,8 @@ def main():
           + "}\nstruct Preview {\nlet embedded: Bool\nlet hoverChanged: (Bool) -> Void\n"
           + declaration(preview, "    private func previewHoverChanged(").replace("private func", "func", 1)
           + "}\n}\n")
-    editor = "Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift"
-    editor_view = "Sources/Vorssaint/UI/Screenshot/ScreenshotEditorView.swift"
+    editor = "Sources/Islet/Services/QuickTools/ScreenshotEditorController.swift"
+    editor_view = "Sources/Islet/UI/Screenshot/ScreenshotEditorView.swift"
     write("ScreenshotSpotlightEditing.swift", "import CoreGraphics\nimport Foundation\nimport SwiftUI\n"
           + "extension ScreenshotSpotlightEditingTests {\nfinal class Model: State {\n"
           + declaration(editor, "    @Published var spotlightDimStrength: CGFloat {")
@@ -2612,7 +2587,7 @@ def main():
                                    "    private var spotlightDimValue:"])
           + declaration(editor_view, "    private func updateHoverCursor(").replace("private func", "func", 1)
           + "}\n}\n")
-    capture_service = "Sources/Vorssaint/Services/QuickTools/ScreenCaptureService.swift"
+    capture_service = "Sources/Islet/Services/QuickTools/ScreenCaptureService.swift"
     def countdown_method(path, prefix):
         return (declaration(path, prefix)
                 .replace("UserDefaults.standard", "ScreenshotCountdownTests.defaults")
@@ -2669,7 +2644,7 @@ def main():
           + declaration(selection, "    private func resetFullScreenControlHover(").replace("private func", "func", 1)
           + declaration(selection, "    private func applyDeferredNotchCaptureControlsHeight(").replace("private func", "func", 1)
           + "}\nextension ScreenshotSelectionRefreshContract.SurfaceService {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenCaptureService.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenCaptureService.swift",
                         "    private func connectCaptureControlsSurface(").replace("private func", "func", 1)
           + "}\n"
           + declaration(selection, "private final class PassThroughHostingView<")
@@ -2680,7 +2655,7 @@ def main():
           + "var expanded = true\nvar selected = NotchModule.captures\nvar showingAppPanel = false\n"
           + "var showingSections = false\nvar showingCommandBar = false\nvar selectedMetric: Int?\nvar captureControls: Int?\n"
           + "var captureID: UUID?\nvar captureContent: Bool? = true\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchService.swift", "    func isCaptureVisible(")
+          + declaration("Sources/Islet/Services/Notch/NotchService.swift", "    func isCaptureVisible(")
           + "}\nfinal class Preview {\n"
           + declaration(preview, "    enum Action {")
           + "var keyMonitor: Any?\nvar closed = false\nvar shownInNotch = true\nlet presentationID = UUID()\n"
@@ -2712,10 +2687,10 @@ def main():
           + declaration(selection, "    private func confirmSelectionWithKeyboard()")
           + declaration(selection, "    private func installKeyMonitor()")
           + "}\n}\n")
-    hop = "Sources/Vorssaint/Services/Switcher/SpaceHop.swift"
+    hop = "Sources/Islet/Services/Switcher/SpaceHop.swift"
     write("PointerOnDisplay.swift", "import AppKit\n"
           + "extension PointerOnDisplayContract.Bridge {\n"
-          + declaration("Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
+          + declaration("Sources/Islet/Services/Switcher/SpaceWindowBridge.swift", "    struct Topology {")
           + "}\nextension PointerOnDisplayContract.Hop {\n"
           + "".join(declaration(hop, prefix).replace("private ", "", 1)
                     for prefix in ["    private enum TravelOutcome {", "    private func start() {",
@@ -2726,7 +2701,7 @@ def main():
           + declaration(dock, "    private func isNearDock(").replace("private func", "func", 1)
           + "}\n")
 
-    lyrics = "Sources/Vorssaint/Services/Notch/NotchLyricsService.swift"
+    lyrics = "Sources/Islet/Services/Notch/NotchLyricsService.swift"
     write("NotchLyricsLifecycle.swift", "import Foundation\nimport UniformTypeIdentifiers\n\nextension NotchLyricsContract {\n"
           + "final class Service {\nvar memory = NotchLyricsMemory()\n"
           + "var lyrics: NotchLyrics? { memory.lyrics }\nvar track: NotchMusicIdentity? { memory.track }\n"
@@ -2769,7 +2744,7 @@ def main():
           + declaration(lyrics, "    private func searchArtist(")
           + "}\n}\n")
 
-    music = "Sources/Vorssaint/Services/Notch/NotchMusicService.swift"
+    music = "Sources/Islet/Services/Notch/NotchMusicService.swift"
     write("NotchMusicArtworkReply.swift", "import AppKit\n"
           + "extension NotchMusicArtworkReplyTests {\nfinal class Service: Fixture {\n"
           + declaration(music, "    private struct Reading {").replace("private struct", "struct", 1)
@@ -2850,7 +2825,7 @@ def main():
           + declaration(music, "    private func receiveValidation(").replace("private func", "func", 1)
           + declaration(music, "    private func cancelAutomationAction()").replace("private func", "func", 1)
           + "}\n}\nextension NotchMusicAutomationFlowContract.NotchMusicAutomation {\n"
-          + declaration("Sources/Vorssaint/Services/Notch/NotchMusicAutomation.swift", "    static func send(") + "}\n")
+          + declaration("Sources/Islet/Services/Notch/NotchMusicAutomation.swift", "    static func send(") + "}\n")
     write("NotchMusicAutomationRefresh.swift", "import Foundation\n\nextension NotchMusicAutomationFlowContract {\n"
           + "final class RefreshService {\nstruct AutomationAction { let playback: NotchPlayback }\n"
           + "var playback: NotchPlayback?\nvar automationAction: AutomationAction?\n"
@@ -2860,7 +2835,7 @@ def main():
           + declaration(music, "    func refreshAutomation()")
           + declaration(music, "    private func updateAutomation(").replace("private func", "func", 1)
           + "}\n}\n")
-    shuffle = "Sources/Vorssaint/Services/Notch/NotchShuffleService.swift"
+    shuffle = "Sources/Islet/Services/Notch/NotchShuffleService.swift"
     write("NotchShuffleFlow.swift", "import Foundation\n\nextension NotchMusicAutomationFlowContract {\n"
           + "final class ShuffleService {\nvar availability: NotchMusicAutomation.Availability?\nvar enabled: Bool?\n"
           + "var allowed = true\nvar pending = false\nvar requestingAccess = false\nlet queue = ShuffleQueue()\n"
@@ -2872,7 +2847,7 @@ def main():
           + declaration(shuffle, "    private func requestAccess(").replace("private func", "func", 1)
           + "}\n}\n")
 
-    brightness_row = "Sources/Vorssaint/UI/MenuPanel/BrightnessSection.swift"
+    brightness_row = "Sources/Islet/UI/MenuPanel/BrightnessSection.swift"
     write("SoftwareDimmingRow.swift", "import CoreGraphics\nimport Foundation\n\n"
           + "extension SoftwareDimmingRouteContract {\n"
           + "final class Row {\nvar display = Display()\nvar chosen = false\nvar compact = false\n"
@@ -2880,7 +2855,7 @@ def main():
           + declaration(brightness_row, "    private var pictureDimmingOffered:").replace("private var", "var", 1)
           + "}\n}\n")
 
-    brightness = "Sources/Vorssaint/Services/Display/BrightnessService.swift"
+    brightness = "Sources/Islet/Services/Display/BrightnessService.swift"
     write("SoftwareDimmingRoute.swift", "import CoreGraphics\nimport Foundation\n\n"
           + "extension SoftwareDimmingRouteContract {\n"
           + "final class Service {\nlet stateLock = NSLock()\nlet workQueue = Queue()\n"
@@ -2920,7 +2895,7 @@ def main():
           + declaration(brightness, "    private func writeExtendedBrightness(").replace("private func", "func", 1)
           + "}\n}\n")
 
-    keep_awake = "Sources/Vorssaint/Services/KeepAwakeManager.swift"
+    keep_awake = "Sources/Islet/Services/KeepAwakeManager.swift"
     keep_awake_methods = [
         "    func refreshPasswordlessStatus(",
         "    func toggle(",
@@ -2982,7 +2957,7 @@ def main():
           # the fixture's own class instead of leaving it undefined.
           + "typealias KeepAwakeManager = Service\n"
           + "final class Service {\n"
-          + "static let log = Logger(subsystem: \"vorssaint.tests\", category: \"keep-awake\")\n"
+          + "static let log = Logger(subsystem: \"islet.tests\", category: \"keep-awake\")\n"
           + "var isActive = false\nvar sessionPausedForScreenLock = false\n"
           + "var isTerminating = false\nvar clamshellEnablePending = false\nvar clamshellRestorePending = false\n"
           + "var clamshellOperationGeneration = 0\nvar clamshellSetupID: UUID?\n"
@@ -3023,8 +2998,8 @@ def main():
           + "".join(declaration(keep_awake, prefix).replace("private ", "", 1) for prefix in keep_awake_methods)
           + "}\n}\n"
           + "extension KeepAwakeLidSleepContract.Sudoers {\n"
-          + declaration("Sources/Vorssaint/Services/ShellSupport.swift", "    static func isConfigured()")
-          + declaration("Sources/Vorssaint/Services/ShellSupport.swift", "    static func restoreSleepWithAuthorization(")
+          + declaration("Sources/Islet/Services/ShellSupport.swift", "    static func isConfigured()")
+          + declaration("Sources/Islet/Services/ShellSupport.swift", "    static func restoreSleepWithAuthorization(")
           + "}\n")
     write("KeepAwakeTimerHandoff.swift", "import Foundation\n\nextension KeepAwakeTimerHandoffContract {\n"
           + "final class Service {\nvar sessionTrigger = SessionTrigger.manual\n"
@@ -3043,7 +3018,7 @@ def main():
             .replace("private func", "func", 1)
           + "}\n}\n")
 
-    spaces_order = "Sources/Vorssaint/Services/SpacesOrder/SpacesOrderHold.swift"
+    spaces_order = "Sources/Islet/Services/SpacesOrder/SpacesOrderHold.swift"
     write("SpacesOrderRequests.swift", "import Foundation\nimport os\n"
           + "extension SpacesOrderRequestContract {\nfinal class Host: Fixture {\n"
           + "".join(declaration(spaces_order, prefix).replace("private ", "", 1)
@@ -3061,7 +3036,7 @@ def main():
               "    private func saveJournal("])
           + "}\n}\n")
 
-    self_uninstall = "Sources/Vorssaint/Services/SelfUninstall.swift"
+    self_uninstall = "Sources/Islet/Services/SelfUninstall.swift"
     write("SelfUninstallRemoval.swift", "import Foundation\n\nextension SelfUninstallContract {\nenum Host {\n"
           + "static let bundleID = \"test\"\n"
           + "static func suspendInputInterceptors() -> Bool { events.append(\"suspend\"); return suspensionAllowed }\n"
@@ -3084,7 +3059,7 @@ def main():
           + declaration(fan_control, "    private static func unregisterForRemoval(")
           + "}\n}\n")
 
-    downloads = "Sources/Vorssaint/Services/Notch/NotchDownloadService.swift"
+    downloads = "Sources/Islet/Services/Notch/NotchDownloadService.swift"
     write("NotchDownloadScan.swift", "import Foundation\n\nextension NotchDownloadScanTests {\n"
           + "final class Service: Fixture {\n"
           + declaration(downloads, "    private func scan()").replace("private func", "func", 1)
@@ -3102,8 +3077,8 @@ def main():
           + declaration(downloads, "    func cancelNotchFolderChoice()")
           + "}\n}\n")
 
-    window_directional = "Sources/Vorssaint/Services/WindowLayout/WindowLayoutService.swift"
-    window_maximizer = "Sources/Vorssaint/Services/WindowMaximizer.swift"
+    window_directional = "Sources/Islet/Services/WindowLayout/WindowLayoutService.swift"
+    window_maximizer = "Sources/Islet/Services/WindowMaximizer.swift"
     write("WindowStageManagerMaximizer.swift", "import AppKit\nimport CoreGraphics\n"
           + "extension WindowStageManagerMaximizerTests {\n"
           + declaration(window_maximizer, "private struct AXFrame:").replace("private ", "", 1)
@@ -3111,7 +3086,7 @@ def main():
           + declaration(window_maximizer, "    private func toggle(").replace("private ", "", 1)
           + declaration(window_maximizer, "    private func axFrame(")
           + "}\n}\n")
-    window_gesture = "Sources/Vorssaint/Services/WindowLayout/WindowGestureSupport.swift"
+    window_gesture = "Sources/Islet/Services/WindowLayout/WindowGestureSupport.swift"
     write("WindowEdgeSnapRuntime.swift", "import AppKit\nimport CoreGraphics\nimport Foundation\n"
           + "extension WindowEdgeSnapRuntimeTests {\n"
           + "".join(declaration(window_directional, prefix).replace("private ", "", 1)
@@ -3211,7 +3186,7 @@ def main():
 
     factories = []
     pattern = r"static\s+func\s+(\w+)\s*\(\s*_\s+\w+:\s*AppLanguage\s*\)\s*->"
-    for path in sorted((ROOT / "Sources/Vorssaint/Core").glob("*Strings.swift")):
+    for path in sorted((ROOT / "Sources/Islet/Core").glob("*Strings.swift")):
         source = path.read_text()
         if "extension FeatureStrings" in source or "enum FeatureStrings" in source:
             scopes = re.findall(r"(?:extension|enum) FeatureStrings \{(.*?)^\}", source, re.S | re.M)
@@ -3226,23 +3201,23 @@ def main():
           + "".join(f'("{name}", {{ FeatureStrings.{name}($0) }}),\n' for name in factories)
           + "]\n}\n")
 
-    screens = "Sources/Vorssaint/Core/AppKitExtensions.swift"
-    bridge = "Sources/Vorssaint/Services/Switcher/SpaceWindowBridge.swift"
+    screens = "Sources/Islet/Core/AppKitExtensions.swift"
+    bridge = "Sources/Islet/Services/Switcher/SpaceWindowBridge.swift"
     write("PointerDisplayLookups.swift", "import AppKit\nimport Carbon.HIToolbox\nimport QuartzCore\n"
           + "extension PointerDisplayLookupContract.Screen {\n"
           + declaration(screens, "    static var withMouse:")
           + declaration(screens, "    static var withMenuBar:")
           + "}\nextension PointerDisplayLookupContract.Capturer {\n"
-          + declaration("Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+          + declaration("Sources/Islet/Services/QuickTools/ScreenshotService.swift",
                         "    private func beginFullScreenCapture()").replace("private func", "func", 1)
           + "}\nextension PointerDisplayLookupContract.Bridge {\n"
           + declaration(bridge, "    struct Topology {")
           + declaration(bridge, "    static func visibleSpace(near")
           + "}\nextension PointerDisplayLookupContract.Layout {\n"
-          + declaration("Sources/Vorssaint/Services/WindowLayout/WindowLayoutService.swift",
+          + declaration("Sources/Islet/Services/WindowLayout/WindowLayoutService.swift",
                         "    private func showDirectionalIndicator(").replace("private func", "func", 1)
           + "}\nextension PointerDisplayLookupContract.HUD {\n"
-          + declaration("Sources/Vorssaint/UI/QuitProtection/QuitProtectionHUD.swift",
+          + declaration("Sources/Islet/UI/QuitProtection/QuitProtectionHUD.swift",
                         "    private func positionPanel(").replace("private func", "func", 1)
           + "}\nextension PointerDisplayLookupContract.Chooser {\n"
           + "".join(declaration(selection, prefix).replace("private func", "func", 1)
@@ -3253,35 +3228,35 @@ def main():
 
     write("AgentUsageEventDelivery.swift", "import Foundation\n"
           + "extension AgentUsageEventDeliveryTests {\nfinal class Host: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift", prefix)
                     .replace("private func", "func", 1) for prefix in ["    private func report(", "    private func checkBudget("])
           + "}\n}\n")
 
     write("ScrollingTitleMotion.swift", "import Foundation\n"
           + "extension ScrollingTitleMotionTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/UI/Switcher/ScrollingTitle.swift",
+          + declaration("Sources/Islet/UI/Switcher/ScrollingTitle.swift",
                         "    private var shouldScroll:").replace("private var", "var", 1)
           + "}\n}\n")
 
     write("AgentUsageArchiveSave.swift", "import Foundation\n"
           + "extension AgentUsageArchiveSaveTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift",
                         "    private var progressMark:").replace("private var", "var", 1)
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift",
                         "    private func saveProgress(").replace("private func", "func", 1)
           + "}\n}\n")
 
     write("AgentUsageArchiveSettle.swift", "import Foundation\n"
           + "extension AgentUsageArchiveSettleTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift",
                         "    private func settleArchive(").replace("private func", "func", 1)
           + "}\n}\n")
 
     write("AgentUsageRead.swift", "import Foundation\n"
           + "extension AgentUsageReadTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift",
                         "    private var progressMark:").replace("private var", "var", 1)
-          + "".join(declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift", prefix)
                     .replace("private func", "func", 1)
                     .replace("func read(", "@discardableResult func read(", 1)
                     for prefix in ["    private func start(", "    private func read(", "    private func filesChanged(",
@@ -3290,7 +3265,7 @@ def main():
 
     write("AgentClaudeServerService.swift", "import Foundation\n"
           + "extension AgentClaudeServerTests {\nfinal class Host: Fixture {\n"
-          + "".join(declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift", prefix)
+          + "".join(declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift", prefix)
                     .replace("private func", "func", 1)
                     for prefix in ["    private func readClaudePlan(", "    private func readClaudeApp(", "    private func checkLimits(",
                                    "    private func reportRenewals(", "    private func claudeLimitsDue(",
@@ -3299,11 +3274,11 @@ def main():
 
     write("AgentUsagePolling.swift", "import Foundation\n"
           + "extension AgentUsagePollingTests {\nfinal class Host: Fixture {\n"
-          + declaration("Sources/Vorssaint/Services/AgentUsage/AgentUsageService.swift",
+          + declaration("Sources/Islet/Services/AgentUsage/AgentUsageService.swift",
                         "    private func syncPolling(").replace("private func", "func", 1)
           + "}\n}\n")
 
-    recorder = "Sources/Vorssaint/Services/Recorder/RecorderEditorController.swift"
+    recorder = "Sources/Islet/Services/Recorder/RecorderEditorController.swift"
     write("RecorderExportControls.swift", "import Foundation\nimport CoreGraphics\nimport UniformTypeIdentifiers\n"
           + declaration(recorder, "struct RecorderEditorExportSelection")
           + declaration(recorder, "final class RecorderClipboardPublication:")
@@ -3335,7 +3310,7 @@ def main():
 
     # Same-file extensions exercise private routing and AppKit content without
     # widening production interfaces or presenting an application window.
-    service = "Sources/Vorssaint/Services/QuitProtection/QuitProtectionService.swift"
+    service = "Sources/Islet/Services/QuitProtection/QuitProtectionService.swift"
     checks = "Tests/Fixtures/QuitProtectionRoutingChecks.swift"
     write("QuitProtectionRouting.swift", "import AppKit\nimport ApplicationServices\nimport Combine\n"
           + "extension QuitProtectionRoutingContract {\n"
@@ -3349,7 +3324,7 @@ def main():
     # The mouse-navigation tap answers the same refusal: its resync has to
     # replace a tap that ended before the deferred teardown ran, and the
     # refusal names the tap it released so a newer one is left alone.
-    mouse = "Sources/Vorssaint/Services/MouseNavigation/MouseNavigationService.swift"
+    mouse = "Sources/Islet/Services/MouseNavigation/MouseNavigationService.swift"
     mouse_start = declaration(mouse, "    private func start()")
     mouse_stop = declaration(mouse, "    private func stop()")
     mouse_sync = declaration(mouse, "    func syncWithPreferences()")
@@ -3364,7 +3339,7 @@ def main():
           + "enum MouseNavigationTapTransitionContract {\n"
           + "enum AppFeature {\ncase mouseNavigation\nvar isAvailable: Bool { true }\n}\n"
           + "enum UserDefaults {\n"
-          + 'static let standard = Foundation.UserDefaults(suiteName: "vorss.tests.mouse-nav-transition")!\n}\n'
+          + 'static let standard = Foundation.UserDefaults(suiteName: "islet.tests.mouse-nav-transition")!\n}\n'
           + "final class SessionActivity {\nstatic let shared = SessionActivity()\nlet isActive = true\n}\n"
           + "}\nextension MouseNavigationTapTransitionContract {\n"
           + "final class MouseNavigationService {\n"
@@ -3385,7 +3360,7 @@ def main():
           + mouse_refused.replace("private func tapWasRefused(", "func tapWasRefused(", 1)
           + "}\n}\n" + f'#sourceLocation(file: {json.dumps(checks)}, line: 1)\n'
           + (ROOT / checks).read_text() + "\n#sourceLocation()\n")
-    hud = "Sources/Vorssaint/UI/QuitProtection/QuitProtectionHUD.swift"
+    hud = "Sources/Islet/UI/QuitProtection/QuitProtectionHUD.swift"
     checks = "Tests/Fixtures/QuitProtectionHUDChecks.swift"
     write("QuitProtectionHUDBodies.swift",
           f'#sourceLocation(file: {json.dumps(hud)}, line: 1)\n'
