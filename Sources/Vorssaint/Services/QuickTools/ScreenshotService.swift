@@ -939,6 +939,7 @@ final class ScreenshotService: ObservableObject {
         do {
             try data.write(to: url, options: .atomic)
             ScreenshotSupport.markAsScreenCapture(url)
+            Task { @MainActor in ScreenshotTextIndex.shared.scheduleScan() }
             QuickToolHUD.show(icon: "camera.viewfinder",
                               message: String(format: strings.savedHUDFormat,
                                               url.deletingLastPathComponent().lastPathComponent))
@@ -964,6 +965,7 @@ final class ScreenshotService: ObservableObject {
         do {
             try data.write(to: url, options: .atomic)
             ScreenshotSupport.markAsScreenCapture(url)
+            Task { @MainActor in ScreenshotTextIndex.shared.scheduleScan() }
         } catch {
             if let consumedNumber {
                 Self.rewindNumberSequence(toReuse: consumedNumber)
@@ -1048,23 +1050,27 @@ final class ScreenshotService: ObservableObject {
 
     // MARK: - Save location
 
+    /// The folder screenshots are saved under (before any dated subfolder):
+    /// the chosen one when it still exists, otherwise ~/Pictures/<App>/Screenshots.
+    static func baseSaveFolder(create: Bool = true) -> URL {
+        let stored = UserDefaults.standard.string(forKey: DefaultsKey.screenshotSaveFolder) ?? ""
+        if !stored.isEmpty {
+            let expanded = (stored as NSString).expandingTildeInPath
+            var isDirectory: ObjCBool = false
+            if FileManager.default.fileExists(atPath: expanded, isDirectory: &isDirectory),
+               isDirectory.boolValue {
+                return URL(fileURLWithPath: expanded)
+            }
+        }
+        return ScreenshotSupport.defaultSaveFolder(in: .picturesDirectory, named: "Screenshots", create: create)
+    }
+
     /// The configured folder when it still exists, otherwise ~/Pictures/<App>/Screenshots,
     /// with a unique dated file name.
     static func saveDestination(strings: ScreenshotFeatureStrings,
                                 fileExtension: String = "png") -> (url: URL, consumedNumber: Int?) {
         let manager = FileManager.default
-        var folder: URL?
-        let stored = UserDefaults.standard.string(forKey: DefaultsKey.screenshotSaveFolder) ?? ""
-        if !stored.isEmpty {
-            let expanded = (stored as NSString).expandingTildeInPath
-            var isDirectory: ObjCBool = false
-            if manager.fileExists(atPath: expanded, isDirectory: &isDirectory),
-               isDirectory.boolValue {
-                folder = URL(fileURLWithPath: expanded)
-            }
-        }
-        var destination = folder
-            ?? ScreenshotSupport.defaultSaveFolder(in: .picturesDirectory, named: "Screenshots")
+        var destination = baseSaveFolder()
         let subfolderPattern = UserDefaults.standard.string(forKey: DefaultsKey.screenshotSaveSubfolder) ?? ""
         let subfolder = ScreenshotSupport.expandSaveSubfolder(subfolderPattern, date: Date())
         if !subfolder.isEmpty {

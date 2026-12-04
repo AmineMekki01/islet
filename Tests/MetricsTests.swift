@@ -106,6 +106,7 @@ struct MetricsTests {
                 ScreenshotImageLayerTests.run(suite)
                 ScreenshotImageImportTests.run(suite)
                 ScreenshotImageFileTests.run(suite)
+                ScreenshotTextIndexTests.run(suite)
                 ScreenshotCanvasModelTests.run(suite)
                 ScreenTextCompletionTests.run(suite)
                 ScreenshotOCRControlTests.run(suite)

@@ -1815,6 +1815,7 @@ final class ScreenshotEditorController: NSObject, NSWindowDelegate {
         do {
             try file.data.write(to: url, options: .atomic)
             ScreenshotSupport.markAsScreenCapture(url)
+            Task { @MainActor in ScreenshotTextIndex.shared.scheduleScan() }
             model.markExported()
             QuickToolHUD.show(icon: "camera.viewfinder",
                               message: String(format: strings.savedHUDFormat,

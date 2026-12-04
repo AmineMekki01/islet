@@ -208,6 +208,8 @@ struct ScreenshotCaptureSettings: View {
                     .foregroundStyle(.secondary)
             }
 
+            ScreenshotSearchSettings()
+
             Section {
                 ScreenshotToolOrderControls(orderRaw: $toolOrderRaw,
                                             shortcutsEnabled: $toolShortcutsEnabled,
@@ -628,5 +630,36 @@ struct ScreenshotDefaultActionPicker: View {
             Text(strings.copyButton).tag(ScreenshotDefaultAction.copy.rawValue)
             Text(strings.editButton).tag(ScreenshotDefaultAction.edit.rawValue)
         }
+    }
+}
+
+/// Turns on searching screenshots by their text, and opens the search.
+private struct ScreenshotSearchSettings: View {
+    @ObservedObject private var l10n = L10n.shared
+    @ObservedObject private var index = ScreenshotTextIndex.shared
+    @AppStorage(DefaultsKey.screenshotSearchEnabled) private var enabled = false
+
+    var body: some View {
+        let text = FeatureStrings.screenshotSearch(l10n.language)
+        Section {
+            Toggle(text.settingsToggle, isOn: Binding(get: { enabled },
+                                                      set: { index.setEnabled($0) }))
+            Text(text.settingsCaption)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if enabled {
+                HStack {
+                    Text(index.remaining > 0 ? String(format: text.readingFormat, index.remaining)
+                         : String(format: text.searchableFormat, index.entries.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(text.openButton) { appDelegate()?.openScreenshotSearchWindow() }
+                }
+            }
+        } header: {
+            Text(text.windowTitle)
+        }
+        .onAppear { if enabled { index.scanNow() } }
     }
 }
