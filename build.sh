@@ -382,6 +382,7 @@ if (( TEST )); then
         Sources/Islet/Core/RecorderStrings.swift
         Sources/Islet/Core/CameraPreviewStrings.swift
         Sources/Islet/Core/ScreenshotSearchStrings.swift
+        Sources/Islet/Core/ScreenshotRedactStrings.swift
         Sources/Islet/Core/NetworkActivityStrings.swift
         Sources/Islet/Core/WallpaperStrings.swift
         Sources/Islet/Services/Wallpaper/WallpaperSupport.swift
@@ -554,6 +555,7 @@ if (( TEST )); then
         Sources/Islet/Services/QuickTools/ScreenshotCapturePolicy.swift
         Sources/Islet/Services/QuickTools/ScreenshotSupport.swift
         Sources/Islet/Services/QuickTools/ScreenshotTextIndexSupport.swift
+        Sources/Islet/Services/QuickTools/ScreenshotRedactionSupport.swift
         Sources/Islet/Services/QuickTools/ScreenshotCanvasSupport.swift
         Sources/Islet/Services/QuickTools/ScreenshotImageImport.swift
         Sources/Islet/Services/Media/MediaImageProcessing.swift

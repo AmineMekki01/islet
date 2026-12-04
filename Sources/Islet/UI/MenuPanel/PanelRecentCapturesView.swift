@@ -146,7 +146,10 @@ struct RecentCapturesView: View {
 
     private func row(_ entry: RecentCaptureEntry) -> some View {
         HStack(spacing: 10) {
-            preview(entry)
+            Button { history.edit(entry) } label: { preview(entry) }
+                .buttonStyle(.plain)
+                .help(entry.kind == .screenshot
+                      ? FeatureStrings.screenshot(l10n.language).editButton : text.open)
             VStack(alignment: .leading, spacing: 5) {
                 Text(entry.kind == .screenshot ? text.screenshot : text.recording)
                     .font(.system(size: 11.5, weight: .semibold))

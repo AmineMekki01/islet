@@ -526,6 +526,11 @@ final class ScreenshotEditorModel: ObservableObject, BackdropEditing {
                 guard let self, image === self.baseImage else { return }
                 self.textWords = merged.words
                 self.textRuns = merged.runs.map { $0 + (self.carriedRuns[ObjectIdentifier(image)] ?? []) }
+                self.recognizedImage = ObjectIdentifier(image)
+                if let pending = self.pendingRedaction {
+                    self.pendingRedaction = nil
+                    pending()
+                }
             }
         }
     }
@@ -545,6 +550,63 @@ final class ScreenshotEditorModel: ObservableObject, BackdropEditing {
                 }
             }
         }
+    }
+
+    // MARK: - Auto-redact
+
+    @Published private(set) var autoRedacting = false
+    /// The base image the current `textWords` were read from.
+    private var recognizedImage: ObjectIdentifier?
+    private var pendingRedaction: (() -> Void)?
+
+    /// Blurs every email, phone number, card number and face in one undo
+    /// step, with the current blur style and strength. Reports how many
+    /// areas it added; areas already blurred are not added again.
+    func autoRedact(completion: @escaping (Int) -> Void) {
+        guard !autoRedacting else { return }
+        autoRedacting = true
+        let image = baseImage
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let request = VNDetectFaceRectanglesRequest()
+            try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+            let size = CGSize(width: image.width, height: image.height)
+            let faces = (request.results ?? []).map {
+                ScreenshotRedactionSupport.Finding(
+                    kind: .face,
+                    rect: ScreenshotRedactionSupport.faceRect($0.boundingBox, imageSize: size))
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                let apply: () -> Void = { [weak self] in
+                    guard let self else { return }
+                    self.applyRedaction(faces: faces, image: image, completion: completion)
+                }
+                // The capture's words may still be being read; finish once they are.
+                if self.recognizedImage == ObjectIdentifier(image) { apply() } else { self.pendingRedaction = apply }
+            }
+        }
+    }
+
+    private func applyRedaction(faces: [ScreenshotRedactionSupport.Finding],
+                                image: CGImage,
+                                completion: (Int) -> Void) {
+        autoRedacting = false
+        guard image === baseImage else { return completion(0) }
+        let existing = annotations.filter { $0.tool == .pixelate || $0.tool == .redact }.map(\.rect)
+        let found = ScreenshotRedactionSupport.uncovered(
+            ScreenshotRedactionSupport.textFindings(in: textWords) + faces, by: existing)
+        guard !found.isEmpty else { return completion(0) }
+        registerUndo()
+        clearTextSelection()
+        ensureBlurSample(blurStyle, level: blurLevel)
+        let bounds = CGRect(origin: .zero, size: imageSize)
+        for finding in found {
+            annotations.append(ScreenshotSupport.Annotation(
+                tool: .pixelate, rect: finding.rect.intersection(bounds),
+                blurLevel: blurLevel, blurStyle: blurStyle))
+        }
+        selectedID = nil
+        completion(found.count)
     }
 
     // MARK: - Zoom

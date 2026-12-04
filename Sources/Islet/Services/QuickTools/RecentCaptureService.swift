@@ -380,7 +380,19 @@ final class RecentCaptureService: ObservableObject {
         }
     }
 
-    private func restoreScreenshot(_ entry: RecentCaptureEntry) {
+    /// A click on a screenshot's picture opens it in the editor; a
+    /// recording opens as it does with Open.
+    func edit(_ entry: RecentCaptureEntry) {
+        guard entry.kind == .screenshot else { return open(entry) }
+        hideHistoryWindow()
+        restoreScreenshot(entry) { ScreenshotService.shared.openEditor(with: $0) }
+    }
+
+    private func restoreScreenshot(
+        _ entry: RecentCaptureEntry,
+        present: @escaping (ScreenshotSelectionController.Capture) -> Void = {
+            ScreenshotService.shared.restorePreview($0)
+        }) {
         queue.async { [weak self] in
             guard let self, let capture = self.loadScreenshot(entry) else {
                 DispatchQueue.main.async { [weak self] in
@@ -392,7 +404,7 @@ final class RecentCaptureService: ObservableObject {
             DispatchQueue.main.async {
                 appDelegate()?.closePopover()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                    ScreenshotService.shared.restorePreview(capture)
+                    present(capture)
                 }
             }
         }
