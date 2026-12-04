@@ -5,7 +5,7 @@
     <key>CFBundleIdentifier</key><string>com.aminemekki.islet.finder-new-file</string>
     <key>CFBundleName</key><string>Islet New File</string>
     <key>CFBundleDisplayName</key><string>Islet New File</string>
-    <key>CFBundleExecutable</key><string>VorssaintFinderNewFile</string>
+    <key>CFBundleExecutable</key><string>IsletFinderNewFile</string>
     <key>CFBundlePackageType</key><string>XPC!</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>

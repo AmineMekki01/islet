@@ -48,7 +48,7 @@ enum MixerFeatureTests {
                     "a saved gain moves to the slider position that plays it")
         suite.expect(SettingsBackupSupport.exportKeys().contains(DefaultsKey.appVolumesArePositions),
                "the saved volumes' format travels with them in a backup")
-        let curveSuite = "vorss.tests.mixer.volumecurve"
+        let curveSuite = "islet.tests.mixer.volumecurve"
         if let curveDefaults = UserDefaults(suiteName: curveSuite) {
             curveDefaults.removePersistentDomain(forName: curveSuite)
             curveDefaults.set(["com.example.quiet": 0.25, "com.example.boosted": 1.5, "com.example.muted": 0.0],
@@ -151,7 +151,7 @@ enum MixerFeatureTests {
                "silence becomes a saved choice only after the one-time migration, and both travel in a backup")
         suite.expect(!SettingsBackupSupport.valueLooksRight(DefaultsKey.mixerHeadphonesDisconnectSilenceAllowed, "true"),
                "an imported silence marker must be a boolean")
-        let headphonesSuite = "vorss.tests.mixer.headphones"
+        let headphonesSuite = "islet.tests.mixer.headphones"
         if let silentHeadphoneVolume = UserDefaults(suiteName: headphonesSuite) {
             let volumeKey = DefaultsKey.mixerHeadphonesDisconnectVolumePercent
             let markerKey = DefaultsKey.mixerHeadphonesDisconnectSilenceAllowed
@@ -818,7 +818,7 @@ enum MixerFeatureTests {
         // pool, which is issue #971's exhaustion. Read as source text because
         // the engine lives in a file the test target does not compile.
         let mixerCode = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Audio/AppVolumeMixer.swift",
+            contentsOfFile: "Sources/Islet/Services/Audio/AppVolumeMixer.swift",
             encoding: .utf8)) ?? ""
         let teardownQueueSetup = mixerCode.range(of: "let teardownQueue").flatMap { start in
             mixerCode.range(of: "}()", range: start.upperBound..<mixerCode.endIndex)
@@ -1730,9 +1730,9 @@ enum MixerFeatureTests {
 
         // The panel is not compiled into this target. Pin the three attachment
         // sites for this regression instead of trying to parse arbitrary SwiftUI.
-        let panel = (try? String(contentsOfFile: "Sources/Vorssaint/UI/MenuPanel/MixerSection.swift",
+        let panel = (try? String(contentsOfFile: "Sources/Islet/UI/MenuPanel/MixerSection.swift",
                                  encoding: .utf8)) ?? ""
-        let notch = (try? String(contentsOfFile: "Sources/Vorssaint/UI/Notch/NotchMixerView.swift",
+        let notch = (try? String(contentsOfFile: "Sources/Islet/UI/Notch/NotchMixerView.swift",
                                  encoding: .utf8)) ?? ""
         suite.expect(panel.contains("mixer.resetVolume(for: app)")
                      && notch.components(separatedBy: "mixer.resetVolume(for: app)").count >= 3

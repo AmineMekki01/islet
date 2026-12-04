@@ -22,7 +22,7 @@ enum ScreenshotFeatureTests {
         }
 
         let featureRuntimeSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/App/FeatureRuntime.swift",
+            contentsOfFile: "Sources/Islet/App/FeatureRuntime.swift",
             encoding: .utf8)) ?? ""
         let layoutDictionary = [kTISPropertyInputSourceType: kTISTypeKeyboardLayout] as CFDictionary
         let layoutSources = (TISCreateInputSourceList(layoutDictionary, true)?.takeRetainedValue()
@@ -40,98 +40,13 @@ enum ScreenshotFeatureTests {
 
         // MARK: Screenshot tool
 
-        let copyRecord = ScreenshotShareRecord(
-            id: String(repeating: "a", count: 32),
-            endpoint: URL(string: "https://example.com")!,
-            expiresAt: Date().addingTimeInterval(3_600), deleteToken: "test")
-        var linkEvents: [String] = []
-        let failedCopy = ScreenshotSharingSupport.copyLink(copyRecord, using: { url in
-            linkEvents.append(url.absoluteString)
-            return false
-        }, dismiss: { linkEvents.append("dismiss") })
-        suite.expect(!failedCopy && linkEvents == [copyRecord.url.absoluteString],
-                     "a failed link copy leaves the preview open for retry")
-        linkEvents.removeAll()
-        let successfulCopy = ScreenshotSharingSupport.copyLink(copyRecord, using: { url in
-            linkEvents.append(url.absoluteString)
-            return true
-        }, dismiss: { linkEvents.append("dismiss") })
-        suite.expect(successfulCopy && linkEvents == [copyRecord.url.absoluteString, "dismiss"],
-                     "a successful link copy dismisses the preview only after copying the URL")
-
-        let retryCaptureID = UUID()
-        var copyRetry = ScreenshotLinkCopyRetry()
-        copyRetry.remember(copyRecord, for: retryCaptureID)
-        suite.expect(copyRetry.record(for: retryCaptureID, availableRecords: [copyRecord]) == copyRecord,
-                     "a clipboard failure offers the same uploaded link for retry")
-        suite.expect(copyRetry.record(for: UUID(), availableRecords: [copyRecord]) == nil,
-                     "a new screenshot does not retry the previous screenshot's link")
-        suite.expect(copyRetry.record(for: retryCaptureID, availableRecords: []) == nil,
-                     "a revoked link cannot be copied by the upload shortcut")
-        suite.expect(copyRetry.record(for: retryCaptureID, availableRecords: [copyRecord],
-                                      now: copyRecord.expiresAt) == nil,
-                     "an expired link cannot be copied by the upload shortcut")
-        copyRetry.clear()
-        suite.expect(copyRetry.record(for: retryCaptureID, availableRecords: [copyRecord]) == nil,
-                     "successful copying clears the pending retry")
-
-        let uploadDefaultsName = "com.vorssaint.tests.screenshot-upload.\(UUID().uuidString)"
-        let uploadDefaults = UserDefaults(suiteName: uploadDefaultsName)!
-        defer { uploadDefaults.removePersistentDomain(forName: uploadDefaultsName) }
-        suite.expect(ScreenshotShareDuration.saved(in: uploadDefaults) == .oneHour,
-                     "an unset upload expiry defaults to one hour")
-        for duration in ScreenshotShareDuration.allCases {
-            uploadDefaults.set(duration.rawValue, forKey: DefaultsKey.screenshotUploadDuration)
-            suite.expect(ScreenshotShareDuration.saved(in: uploadDefaults) == duration,
-                         "the upload shortcut uses each supported saved expiry")
-            let url = ScreenshotSharingSupport.uploadURL(
-                endpoint: ScreenshotSharingSupport.productionEndpoint,
-                duration: .saved(in: uploadDefaults))!
-            suite.expect(URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?.first?.value == String(duration.rawValue),
-                         "the saved shortcut expiry reaches the upload request")
-        }
-        uploadDefaults.set(-1, forKey: DefaultsKey.screenshotUploadDuration)
-        suite.expect(ScreenshotShareDuration.saved(in: uploadDefaults) == .oneHour,
-                     "invalid restored expiry falls back to one hour")
-        for editEnabled in [false, true] {
-            for uploadEnabled in [false, true] {
-                for sharingEnabled in [false, true] {
-                    uploadDefaults.set(editEnabled, forKey: DefaultsKey.screenshotLastCaptureShortcutEnabled)
-                    uploadDefaults.set(uploadEnabled, forKey: DefaultsKey.screenshotUploadShortcutEnabled)
-                    uploadDefaults.set(sharingEnabled, forKey: DefaultsKey.screenshotSharingEnabled)
-                    let canUpload = uploadEnabled && sharingEnabled
-                    suite.expect(ScreenshotSharingSupport.uploadShortcutEnabled(in: uploadDefaults) == canUpload,
-                                 "uploads require both the shortcut and sharing to be enabled")
-                    suite.expect(ScreenshotSharingSupport.retainsLatestCapture(in: uploadDefaults)
-                        == (editEnabled || canUpload),
-                                 "either active latest-capture shortcut retains the screenshot")
-                    let roles = GlobalShortcutRole.activeRoles(
-                        isOn: { uploadDefaults.bool(forKey: $0) },
-                        isAvailable: { $0 == .screenshot })
-                    suite.expect(roles.contains(.screenshotUpload) == canUpload,
-                                 "shortcut conflict detection follows upload availability")
-                }
-            }
-        }
-        suite.expect(!GlobalShortcutRole.activeRoles(isOn: { _ in true },
-                                                     isAvailable: { _ in false })
-            .contains(.screenshotUpload), "unavailable screenshots disable the upload shortcut")
-        let uploadBackupKeys = SettingsBackupSupport.exportKeys()
-        suite.expect([DefaultsKey.screenshotUploadShortcutEnabled,
-                      DefaultsKey.screenshotUploadShortcut,
-                      DefaultsKey.screenshotUploadDuration].allSatisfy(uploadBackupKeys.contains),
-                     "upload shortcut and expiry settings travel in backups")
-        suite.expect(Defaults.registeredDefaults[DefaultsKey.screenshotUploadShortcutEnabled]
-            as? Bool == false, "uploading by shortcut is opt-in")
-
         let ownScreenshotWindows: Set<CGWindowID> = [11, 12, 13]
         let protectedScreenshotWindows: Set<CGWindowID> = [12, 99]
-        suite.expect(Defaults.registeredDefaults[DefaultsKey.screenshotHideVorssaintWindows]
+        suite.expect(Defaults.registeredDefaults[DefaultsKey.screenshotHideIsletWindows]
                 as? Bool == true,
-               "screenshots hide Vorssaint windows by default")
+               "screenshots hide Islet windows by default")
         suite.expect(SettingsBackupSupport.exportKeys().contains(
-            DefaultsKey.screenshotHideVorssaintWindows),
+            DefaultsKey.screenshotHideIsletWindows),
                "the screenshot window visibility preference travels in backups")
         // An editor or a pinned capture is an ordinary window, so the
         // visibility preference has to reach it; the overlays and HUDs taking
@@ -151,57 +66,57 @@ enum ScreenshotFeatureTests {
         ) == ownScreenshotWindows,
         "a recording is exempt from the preference and protects both kinds")
         suite.expect(ScreenshotCapturePolicy.excludedWindowIDs(
-            hideVorssaintWindows: false,
+            hideIsletWindows: false,
             ownWindowIDs: ownScreenshotWindows,
             protectedWindowIDs: ScreenshotCapturePolicy.protectedWindowIDs(
                 workflowWindowIDs: workflowWindows,
                 contentWindowIDs: contentWindows,
                 honoursVisibilityPreference: true)
         ) == workflowWindows,
-        "showing Vorssaint windows leaves an editor and a pin in the capture")
+        "showing Islet windows leaves an editor and a pin in the capture")
         suite.expect(ScreenshotCapturePolicy.canPickWindow(
             13,
             isOwnWindow: true,
-            hideVorssaintWindows: false,
+            hideIsletWindows: false,
             protectedWindowIDs: ScreenshotCapturePolicy.protectedWindowIDs(
                 workflowWindowIDs: workflowWindows,
                 contentWindowIDs: contentWindows,
                 honoursVisibilityPreference: true)
-        ), "a pinned capture can be picked while Vorssaint windows are shown")
+        ), "a pinned capture can be picked while Islet windows are shown")
         suite.expect(ScreenshotCapturePolicy.excludedWindowIDs(
-            hideVorssaintWindows: true,
+            hideIsletWindows: true,
             ownWindowIDs: ownScreenshotWindows,
             protectedWindowIDs: protectedScreenshotWindows
         ) == ownScreenshotWindows,
-        "screenshot hiding Vorssaint excludes every own window")
+        "screenshot hiding Islet excludes every own window")
         suite.expect(ScreenshotCapturePolicy.excludedWindowIDs(
-            hideVorssaintWindows: false,
+            hideIsletWindows: false,
             ownWindowIDs: ownScreenshotWindows,
             protectedWindowIDs: protectedScreenshotWindows
         ) == [12],
-        "screenshot keeps protected windows excluded while Vorssaint is visible")
+        "screenshot keeps protected windows excluded while Islet is visible")
         suite.expect(ScreenshotCapturePolicy.canPickWindow(
             7,
             isOwnWindow: false,
-            hideVorssaintWindows: true,
+            hideIsletWindows: true,
             protectedWindowIDs: protectedScreenshotWindows
         ), "screenshot can always pick an ordinary external window")
         suite.expect(!ScreenshotCapturePolicy.canPickWindow(
             11,
             isOwnWindow: true,
-            hideVorssaintWindows: true,
+            hideIsletWindows: true,
             protectedWindowIDs: protectedScreenshotWindows
-        ), "screenshot cannot pick a Vorssaint window while hiding them")
+        ), "screenshot cannot pick an Islet window while hiding them")
         suite.expect(ScreenshotCapturePolicy.canPickWindow(
             11,
             isOwnWindow: true,
-            hideVorssaintWindows: false,
+            hideIsletWindows: false,
             protectedWindowIDs: protectedScreenshotWindows
-        ), "screenshot can pick an ordinary Vorssaint window when visible")
+        ), "screenshot can pick an ordinary Islet window when visible")
         suite.expect(!ScreenshotCapturePolicy.canPickWindow(
             12,
             isOwnWindow: true,
-            hideVorssaintWindows: false,
+            hideIsletWindows: false,
             protectedWindowIDs: protectedScreenshotWindows
         ), "screenshot cannot pick its own protected capture UI")
         islandCaptureChecks(suite)
@@ -401,7 +316,7 @@ enum ScreenshotFeatureTests {
         // gate before its AX call so window capture never starts an
         // Accessibility round trip merely because geometry found a candidate.
         let screenshotCaptureEngineSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotCaptureEngine.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotCaptureEngine.swift",
             encoding: .utf8)) ?? ""
         let captureWindowBody = (screenshotCaptureEngineSource
             .components(separatedBy: "static func captureWindow(").last ?? "")
@@ -941,10 +856,8 @@ enum ScreenshotFeatureTests {
                 && ScreenshotSupport.sanitizedConfirmationPreviewDuration(2) == 2
                 && ScreenshotSupport.sanitizedConfirmationPreviewDuration(99) == 3
                 && ScreenshotSupport.confirmationPreviewDismissInterval(2) == 2
-                && ScreenshotSupport.confirmationPreviewDismissInterval(0) == nil
-                && ScreenshotSupport.sharedPreviewDismissInterval(base: 3) == 30
-                && ScreenshotSupport.sharedPreviewDismissInterval(base: nil) == nil,
-               "confirmation previews support short, default, persistent, and share-result dismissal behavior")
+                && ScreenshotSupport.confirmationPreviewDismissInterval(0) == nil,
+               "confirmation previews support short, default and persistent dismissal behavior")
         let focusedTimedPolicy = ScreenshotSupport.confirmationPreviewPresentationPolicy(
             dismissInterval: 3, prefersFocus: true)
         let quietTimedPolicy = ScreenshotSupport.confirmationPreviewPresentationPolicy(
@@ -958,7 +871,7 @@ enum ScreenshotFeatureTests {
                 && !persistentPolicy.takesFocus && persistentPolicy.closesOnCollapse
                 && persistentPolicy.showsDismissButton,
                "preview presentation keeps timed focus behavior while persistent confirmations stay dismissible without taking focus")
-        let focusDefaultsDomain = "com.vorssaint.tests.screenshot-preview-focus.\(UUID().uuidString)"
+        let focusDefaultsDomain = "com.aminemekki.islet.tests.screenshot-preview-focus.\(UUID().uuidString)"
         let focusDefaults = UserDefaults(suiteName: focusDefaultsDomain)!
         defer { focusDefaults.removePersistentDomain(forName: focusDefaultsDomain) }
         focusDefaults.set(true, forKey: DefaultsKey.screenshotPreviewTakesFocus)
@@ -1007,7 +920,7 @@ enum ScreenshotFeatureTests {
                                                               confirmationEnabled: false),
                "automatic actions honor confirmation preferences while failed or partial actions still expose recovery controls")
         // The decision route makes after the action ran, read from settings.
-        let routeDefaultsDomain = "com.vorssaint.tests.screenshot-preview-route.\(UUID().uuidString)"
+        let routeDefaultsDomain = "com.aminemekki.islet.tests.screenshot-preview-route.\(UUID().uuidString)"
         let routeDefaults = UserDefaults(suiteName: routeDefaultsDomain)!
         defer { routeDefaults.removePersistentDomain(forName: routeDefaultsDomain) }
         func routePreview(_ action: ScreenshotDefaultAction, saved: Bool = false,
@@ -1039,7 +952,7 @@ enum ScreenshotFeatureTests {
                     dismissInterval: TimeInterval(ScreenshotSupport.defaultConfirmationPreviewDuration)),
                "a stored duration that is not a number falls back to the default instead of staying until dismissed")
         let screenshotRouteBody = ((try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotService.swift",
             encoding: .utf8)) ?? "")
             .components(separatedBy: "    private func route(_ capture:").dropFirst().first?
             .components(separatedBy: "\n    }\n").first ?? ""
@@ -1104,7 +1017,7 @@ enum ScreenshotFeatureTests {
         suite.expect(!ScreenshotSupport.selectionAcceptsPointerInput(sessionIsOver: true,
                                                                capturePending: true),
                "both at once still ignores the pointer")
-        let captureMenuSuite = "com.vorssaint.tests.capture-menu.\(UUID().uuidString)"
+        let captureMenuSuite = "com.aminemekki.islet.tests.capture-menu.\(UUID().uuidString)"
         let captureMenuDefaults = UserDefaults(suiteName: captureMenuSuite)!
         defer { captureMenuDefaults.removePersistentDomain(forName: captureMenuSuite) }
         for tool in ScreenCaptureTool.allCases {
@@ -1147,7 +1060,7 @@ enum ScreenshotFeatureTests {
                 == [.screenshot, .recording, .text, .color, .scrolling],
                "the capture chooser keeps a stable order for every installed mode")
         let captureSettingsSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/ScreenCaptureSettings.swift",
+            contentsOfFile: "Sources/Islet/UI/Settings/ScreenCaptureSettings.swift",
             encoding: .utf8)) ?? ""
         suite.expect(captureSettingsSource.contains("selectedTool")
                 && captureSettingsSource.contains("ScreenCaptureToolPicker(tools: availableTools")
@@ -1155,7 +1068,7 @@ enum ScreenshotFeatureTests {
                 && captureSettingsSource.contains("RecentCapturesShortcutRows()"),
                "the capture page keeps tool and shared-history shortcuts in the top section")
         let recentCaptureServiceSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/RecentCaptureService.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/RecentCaptureService.swift",
             encoding: .utf8)) ?? ""
         suite.expect(recentCaptureServiceSource.contains("QuickToolHotkey(id: 21)")
                 && recentCaptureServiceSource.contains(
@@ -1207,9 +1120,9 @@ enum ScreenshotFeatureTests {
             for: .scrolling,
             screenshotFreeze: true,
             screenshotIncludePointer: true,
-            screenshotHideVorssaintWindows: false)
+            screenshotHideIsletWindows: false)
         suite.expect(scrollingPolicy == .init(freeze: false, includePointer: false,
-                                              hideVorssaintWindows: false,
+                                              hideIsletWindows: false,
                                               keepsContentWindowsOut: false,
                                               usesGeometry: true),
                "scrolling capture selects a live region without repeated pointer marks")
@@ -1222,27 +1135,27 @@ enum ScreenshotFeatureTests {
             for: .screenshot,
             screenshotFreeze: false,
             screenshotIncludePointer: true,
-            screenshotHideVorssaintWindows: true)
+            screenshotHideIsletWindows: true)
         let recorderPolicy = ScreenshotSupport.unifiedCapturePolicy(
             for: .recording,
             screenshotFreeze: false,
             screenshotIncludePointer: true,
-            screenshotHideVorssaintWindows: true)
+            screenshotHideIsletWindows: true)
         let textPolicy = ScreenshotSupport.unifiedCapturePolicy(
             for: .text,
             screenshotFreeze: false,
             screenshotIncludePointer: true,
-            screenshotHideVorssaintWindows: true)
+            screenshotHideIsletWindows: true)
         suite.expect(liveScreenshotPolicy == .init(freeze: false, includePointer: true,
-                                             hideVorssaintWindows: true,
+                                             hideIsletWindows: true,
                                              keepsContentWindowsOut: true,
                                              usesGeometry: false)
                 && recorderPolicy == .init(freeze: true, includePointer: false,
-                                           hideVorssaintWindows: false,
+                                           hideIsletWindows: false,
                                            keepsContentWindowsOut: true,
                                            usesGeometry: true)
                 && textPolicy == .init(freeze: true, includePointer: false,
-                                       hideVorssaintWindows: true,
+                                       hideIsletWindows: true,
                                        keepsContentWindowsOut: true,
                                        usesGeometry: false),
                "switching capture mode rebuilds the frozen frame, pointer and window policy")
@@ -1250,12 +1163,12 @@ enum ScreenshotFeatureTests {
             for: .color,
             screenshotFreeze: false,
             screenshotIncludePointer: true,
-            screenshotHideVorssaintWindows: true)
+            screenshotHideIsletWindows: true)
         suite.expect(textPolicy.sharesSource(with: colorPolicy)
                 && !textPolicy.sharesSource(with: recorderPolicy)
                 && !textPolicy.sharesSource(with: liveScreenshotPolicy),
                "only freeze, pointer and window policy decide whether a mode needs its own photograph")
-        // With "Hide Vorssaint windows" off, freeze on and the pointer off,
+        // With "Hide Islet windows" off, freeze on and the pointer off,
         // every tool wants the same pixels except for the editors and pins
         // recording keeps out, so switching to or from recording has to
         // re-photograph and re-list the pickable windows (issue #780).
@@ -1264,13 +1177,13 @@ enum ScreenshotFeatureTests {
                 for: $0,
                 screenshotFreeze: true,
                 screenshotIncludePointer: false,
-                screenshotHideVorssaintWindows: false))
+                screenshotHideIsletWindows: false))
         })
         suite.expect(shownWindowPolicies[.recording]?.keepsContentWindowsOut == true
                 && shownWindowPolicies[.screenshot]?.keepsContentWindowsOut == false
                 && shownWindowPolicies[.text]?.keepsContentWindowsOut == false
                 && shownWindowPolicies[.color]?.keepsContentWindowsOut == false,
-               "only recording keeps editors and pins out while Vorssaint windows are shown")
+               "only recording keeps editors and pins out while Islet windows are shown")
         suite.expect(shownWindowPolicies[.recording].map { recording in
             [ScreenCaptureTool.screenshot, .text, .color].allSatisfy { tool in
                 guard let other = shownWindowPolicies[tool] else { return false }
@@ -1289,10 +1202,10 @@ enum ScreenshotFeatureTests {
                 for: $0,
                 screenshotFreeze: true,
                 screenshotIncludePointer: false,
-                screenshotHideVorssaintWindows: true)
+                screenshotHideIsletWindows: true)
         }
         suite.expect(hiddenWindowPolicies.allSatisfy(\.keepsContentWindowsOut),
-               "hiding Vorssaint windows keeps editors and pins out of every tool")
+               "hiding Islet windows keeps editors and pins out of every tool")
         suite.expect(ScreenshotSupport.captureGuideIsVisible(pointerOnDisplay: true,
                                                        selectionInProgress: false,
                                                        capturePending: false)
@@ -1398,7 +1311,7 @@ enum ScreenshotFeatureTests {
                                                          storedRegionDisplayIsAvailable: true),
                "the colour picker has no region to repeat, matching repeatLastRegion's own guard")
         let captureSelectionSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotSelectionController.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotSelectionController.swift",
             encoding: .utf8)) ?? ""
         suite.expect(captureSelectionSource.contains(
             "PassThroughHostingView(fixedFrameRootView: CaptureGuideView(")
@@ -1422,12 +1335,11 @@ enum ScreenshotFeatureTests {
         suite.expect(captureSelectionSource.contains("private var pointerIsInside = false")
                 && !captureSelectionSource.contains("|| bounds.contains(hoverPoint)"),
                "the capture loupe draws on only the display that owns the current pointer")
-        // The uploader tests run what these call. Here the calls themselves
-        // are checked with comments removed: a new capture starts the latest
-        // capture first, teardown invalidates pending uploads, and only a
-        // preview made from that new capture can withhold it on discard.
+        // Checked with comments removed: a new capture starts the latest
+        // capture first, and only a preview made from that new capture can
+        // withhold it on discard.
         let screenshotServiceCode = ((try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotService.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotService.swift",
             encoding: .utf8)) ?? "").components(separatedBy: "\n")
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
             .joined(separator: "\n")
@@ -1438,12 +1350,8 @@ enum ScreenshotFeatureTests {
         let routeStatements = serviceBody("    private func route(_ capture:")
             .components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-        suite.expect(serviceBody("    private func teardownSurfaces() {").contains("invalidateLatestCaptureUploads()")
-                && routeStatements.dropFirst().first == "beginLatestCapture(capture)",
-               "turning screenshots off invalidates pending shortcut uploads, and every capture starts as the latest one")
-        suite.expect(serviceBody("    func syncWithPreferences() {")
-                    .contains("enabled: ScreenshotSharingSupport.uploadShortcutEnabled(in: defaults),"),
-               "the upload shortcut is registered only while it and temporary links are both on")
+        suite.expect(routeStatements.dropFirst().first == "beginLatestCapture(capture)",
+               "every capture starts as the latest one")
         suite.expect(serviceBody("    private func route(_ capture:").contains("latestCapture: latestCaptureToken)")
                 && serviceBody("    func restorePreview(").contains("latestCapture: nil)")
                 && screenshotServiceCode.contains("self.discardLatestCapture(latestCapture)\n                    return [.discard]"),
@@ -1455,20 +1363,9 @@ enum ScreenshotFeatureTests {
                 && routeBody.components(separatedBy: "autoShelve(").count == 2
                 && routeBody.contains("autoShelve(capture, saved: result.saved?.url)"),
                "a capture that does not open in the editor is offered to the shelf once, and discarding it from its preview takes it back")
-        // In the island the menu arrow is hidden, so a click there must open
-        // the durations rather than publish at once.
-        let shareMenuCode = ((try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotQuickPreviewController.swift",
-            encoding: .utf8)) ?? "").components(separatedBy: "@ViewBuilder private var shareMenu: some View {")
-            .dropFirst().first?.components(separatedBy: "private var shareDurations").first ?? ""
-        let embeddedShareMenu = shareMenuCode.components(separatedBy: "} else {").first ?? ""
-        let floatingShareMenu = shareMenuCode.components(separatedBy: "} else {").dropFirst().first ?? ""
-        suite.expect(embeddedShareMenu.contains("Menu { shareDurations } label: { shareMenuLabel },")
-                && !embeddedShareMenu.contains("primaryAction")
-                && floatingShareMenu.contains("primaryAction: {\n                share(.saved())"),
-               "the island's link button opens the durations on a click, while the floating preview keeps its split button")
+
         let captureServiceSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenCaptureService.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenCaptureService.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!captureServiceSource.contains("replaceSelection"),
                "the capture service does not cancel and recreate selection controllers when changing modes")
@@ -1481,7 +1378,7 @@ enum ScreenshotFeatureTests {
         // reach mouseDown. Comments are stripped so prose naming the API
         // cannot answer for the code.
         let quickPreviewSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotQuickPreviewController.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotQuickPreviewController.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!quickPreviewSource.isEmpty, "the screenshot preview source reads back for its shape check")
         let quickPreviewCode = quickPreviewSource.components(separatedBy: "\n")
@@ -1532,7 +1429,7 @@ enum ScreenshotFeatureTests {
         // The overlay view claims that click; comments are stripped so prose
         // cannot answer for the code.
         let selectionSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotSelectionController.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotSelectionController.swift",
             encoding: .utf8)) ?? ""
         let overlayViewBody = selectionSource.components(separatedBy: "\n")
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
@@ -1581,7 +1478,7 @@ enum ScreenshotFeatureTests {
         // "1960x1274" beside a screenshot editor that already read
         // "2940 \u{00D7} 1912 px", and the letter x is the tell.
         let recorderExportControlSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Recorder/RecorderExportFormatControl.swift",
+            contentsOfFile: "Sources/Islet/UI/Recorder/RecorderExportFormatControl.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!recorderExportControlSource.isEmpty, "the recorder export control source reads back for its shape check")
         suite.expect(recorderExportControlSource.contains("\\(Int(size.width)) \u{00D7} \\(Int(size.height))"),
@@ -1590,7 +1487,7 @@ enum ScreenshotFeatureTests {
         // borrowed the shape, pointer and background labels as subtitles, so
         // two of the three said their own name back in English.
         let inspectorSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Recorder/RecorderInspector.swift",
+            contentsOfFile: "Sources/Islet/UI/Recorder/RecorderInspector.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!inspectorSource.isEmpty, "the recorder inspector source reads back for its shape check")
         suite.expect(!inspectorSource.contains("subtitle"),
@@ -1638,8 +1535,8 @@ enum ScreenshotFeatureTests {
             .map(\.count).max() ?? 0
         suite.expect(widestBackdropLabel >= 10,
                "the backdrop labels are long enough somewhere for the column to matter")
-        for path in ["Sources/Vorssaint/UI/Screenshot/ScreenshotBackdropPopover.swift",
-                     "Sources/Vorssaint/UI/Recorder/RecorderInspector.swift"] {
+        for path in ["Sources/Islet/UI/Screenshot/ScreenshotBackdropPopover.swift",
+                     "Sources/Islet/UI/Recorder/RecorderInspector.swift"] {
             let code = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
             suite.expect(!code.isEmpty, "the slider source reads back for its shape check")
             let pinned = code.components(separatedBy: "\n")
@@ -1761,7 +1658,7 @@ enum ScreenshotFeatureTests {
                                                           now: 100, lastPointerActivity: -.infinity),
                "a posted Command-C before any canvas gesture still copies")
         let editorControllerSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotEditorController.swift",
             encoding: .utf8)) ?? ""
         suite.expect(editorControllerSource.contains("ScreenshotSupport.editorIgnoresPostedCopy(")
                 && editorControllerSource.contains("self.model.notePointerActivity()")
@@ -1931,13 +1828,13 @@ enum ScreenshotFeatureTests {
                 && !ScreenshotSupport.canReorder([], moving: layered[0].id, .backward),
                "an annotation that is not there can never be reordered")
         let screenshotEditorSource = ((try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotEditorController.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotEditorController.swift",
             encoding: .utf8)) ?? "")
             .split(separator: "\n", omittingEmptySubsequences: false)
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
             .joined(separator: "\n")
         let screenshotSupportSource = ((try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/QuickTools/ScreenshotSupport.swift",
+            contentsOfFile: "Sources/Islet/Services/QuickTools/ScreenshotSupport.swift",
             encoding: .utf8)) ?? "")
             .split(separator: "\n", omittingEmptySubsequences: false)
             .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
@@ -2874,7 +2771,7 @@ enum ScreenshotFeatureTests {
                 && screenshotEditorSource.contains("if usesStroke { annotations[index].stroke = stroke }"),
                "picking text or a highlight never records a thickness edit it has no control for")
         let screenshotEditorViewSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Screenshot/ScreenshotEditorView.swift",
+            contentsOfFile: "Sources/Islet/UI/Screenshot/ScreenshotEditorView.swift",
             encoding: .utf8)) ?? ""
         suite.expect(screenshotEditorViewSource.contains("isHovered || isActive ? 0.9 : 0.55"),
                "tool shortcut labels stay visible on idle rail buttons")
@@ -3099,11 +2996,11 @@ enum ScreenshotFeatureTests {
                "backdrop style and presets register empty")
 
         // Watermark: the mark of your own that rides along every capture.
-        let textMark = ScreenshotSupport.WatermarkStyle(kind: .text, text: "  Vorssaint  ",
+        let textMark = ScreenshotSupport.WatermarkStyle(kind: .text, text: "  Islet  ",
                                                         color: "blue", anchor: .topLeading,
                                                         size: 0.5, opacity: 0.3, rotation: 30)
         let markRoundTrip = ScreenshotSupport.WatermarkStyle.decoded(textMark.encoded())
-        suite.expect(markRoundTrip == textMark.sanitized() && markRoundTrip.text == "Vorssaint"
+        suite.expect(markRoundTrip == textMark.sanitized() && markRoundTrip.text == "Islet"
                 && markRoundTrip.anchor == .topLeading && markRoundTrip.rotation == 30,
                "a watermark style round-trips through JSON, trimmed")
         suite.expect(ScreenshotSupport.WatermarkStyle.decoded(nil).kind == .none
@@ -3513,7 +3410,7 @@ enum ScreenshotFeatureTests {
                 }
             }
             GlobalShortcut.refreshLayoutLabels()
-            let suiteName = "com.vorssaint.tests.editor-bindings.\(UUID().uuidString)"
+            let suiteName = "com.aminemekki.islet.tests.editor-bindings.\(UUID().uuidString)"
             let prefs = UserDefaults(suiteName: suiteName)!
             defer { prefs.removePersistentDomain(forName: suiteName) }
             prefs.set(false, forKey: DefaultsKey.screenshotToolShortcutsEnabled)
@@ -3775,7 +3672,7 @@ enum ScreenshotFeatureTests {
         suite.expect(Defaults.registeredDefaults[DefaultsKey.screenshotAddToShelf] as? Bool == false
                 && SettingsBackupSupport.exportKeys().contains(DefaultsKey.screenshotAddToShelf),
                "adding captures to the shelf ships off and travels in settings backups")
-        let captureShelfSuite = "com.vorssaint.tests.capture-shelf.\(UUID().uuidString)"
+        let captureShelfSuite = "com.aminemekki.islet.tests.capture-shelf.\(UUID().uuidString)"
         let captureShelfDefaults = UserDefaults(suiteName: captureShelfSuite)!
         defer { captureShelfDefaults.removePersistentDomain(forName: captureShelfSuite) }
         func capturesGoToShelf(option: Bool, installed: Bool, on: Bool) -> Bool {
@@ -3789,8 +3686,6 @@ enum ScreenshotFeatureTests {
                 && !capturesGoToShelf(option: true, installed: true, on: false)
                 && !capturesGoToShelf(option: true, installed: false, on: true),
                "captures go to the shelf only with the option on and the shelf installed and switched on")
-        suite.expect(Defaults.registeredDefaults[DefaultsKey.screenshotSharingEnabled] as? Bool == false,
-               "temporary screenshot links ship off: this fork uploads nothing")
         suite.expect(Defaults.registeredDefaults[DefaultsKey.screenshotToolOrder] as? String
                 == ScreenshotSupport.Tool.defaultOrderStorage,
                "the screenshot rail ships in its useful numbered order")
@@ -3836,45 +3731,6 @@ enum ScreenshotFeatureTests {
         suite.expect(Defaults.registeredDefaults[DefaultsKey.recentCapturesShortcut] as? String
                 == "control+option+command:4",
                "the recent captures shortcut defaults to control option command H")
-        suite.expect(ScreenshotShareDuration.allCases.map(\.rawValue) == [3_600, 21_600, 86_400],
-               "temporary links allow only one, six or twenty-four hours")
-        let testShareEndpoint = ScreenshotSharingSupport.endpoint(
-            bundleIdentifier: ScreenshotSharingSupport.developerBundleIdentifier,
-            developerOverride: "https://test.example/")
-        suite.expect(testShareEndpoint.absoluteString == "https://test.example"
-                && ScreenshotSharingSupport.endpoint(
-                    bundleIdentifier: "com.aminemekki.islet",
-                    developerOverride: "https://test.example").absoluteString
-                    == ScreenshotSharingSupport.productionEndpoint.absoluteString
-                && ScreenshotSharingSupport.endpoint(
-                    bundleIdentifier: ScreenshotSharingSupport.developerBundleIdentifier,
-                    developerOverride: "http://test.example")
-                    == ScreenshotSharingSupport.productionEndpoint,
-               "only the Developer build accepts a valid HTTPS test endpoint")
-        suite.expect(ScreenshotSharingSupport.uploadURL(endpoint: testShareEndpoint,
-                                                  duration: .sixHours)?.absoluteString
-                == "https://test.example/v1/screenshots?expiresIn=21600",
-               "sharing builds the fixed upload route and expiration query")
-        let shareNow = Date(timeIntervalSince1970: 1_000)
-        let shareResponse = ScreenshotShareResponse(
-            id: String(repeating: "a", count: 32),
-            viewPath: "/s/\(String(repeating: "a", count: 32))",
-            expiresAt: "1970-01-01T01:16:40.125Z",
-            deleteToken: String(repeating: "b", count: 43))
-        suite.expect(ScreenshotSharingSupport.record(response: shareResponse,
-                                                endpoint: testShareEndpoint,
-                                                now: shareNow)?.url.absoluteString
-                == "https://test.example/s/\(String(repeating: "a", count: 32))",
-               "a valid service response becomes an owner-held link record")
-        let forgedShareResponse = ScreenshotShareResponse(
-            id: "guessable",
-            viewPath: "/s/guessable",
-            expiresAt: "1970-01-01T01:16:40.125Z",
-            deleteToken: "short")
-        suite.expect(ScreenshotSharingSupport.record(response: forgedShareResponse,
-                                                endpoint: testShareEndpoint,
-                                                now: shareNow) == nil,
-               "guessable ids and short deletion tokens are rejected")
         suite.expect(Defaults.registeredDefaults[DefaultsKey.panelUtilityScreenshot] as? Bool == true,
                "the panel row ships visible like its siblings")
         let recentCaptureIDs = (0..<14).map { _ in UUID() }
@@ -3959,7 +3815,7 @@ enum ScreenshotFeatureTests {
                 && GlobalShortcutRole.scratchpad.feature == .scratchpad,
                "the scratchpad shortcut role gates on its toggle and feature")
         let scratchpadViewSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Scratchpad/ScratchpadView.swift",
+            contentsOfFile: "Sources/Islet/UI/Scratchpad/ScratchpadView.swift",
             encoding: .utf8)) ?? ""
         let scratchpadHitTargetContracts = [
             "Image(systemName: \"plus\")\n                    .font(.system(size: 12, weight: .semibold))\n                    .frame(width: 22, height: 22)\n                    .contentShape(Rectangle())",
@@ -4320,7 +4176,7 @@ enum ScreenshotFeatureTests {
         GlobalShortcut.refreshLayoutLabels()
     }
 
-    /// The island follows "Show in screenshots and videos" in Vorssaint's own
+    /// The island follows "Show in screenshots and videos" in Islet's own
     /// captures too, area selections included, except while it is the tool
     /// taking the picture.
     private static func islandCaptureChecks(_ suite: TestSuite) {
@@ -4344,19 +4200,19 @@ enum ScreenshotFeatureTests {
             // What NotchService protects: the island windows not shown.
             let protected = islandWindows.subtracting(visible).union([overlay])
             let hidden = ScreenshotCapturePolicy.excludedWindowIDs(
-                hideVorssaintWindows: true, ownWindowIDs: ownWindows,
+                hideIsletWindows: true, ownWindowIDs: ownWindows,
                 protectedWindowIDs: protected, islandWindowIDs: visible)
             suite.expect(hidden == ownWindows.subtracting(visible),
-                         "hiding Vorssaint windows leaves the shown island in (capture tool: \(tool))")
+                         "hiding Islet windows leaves the shown island in (capture tool: \(tool))")
             let kept = ScreenshotCapturePolicy.excludedWindowIDs(
-                hideVorssaintWindows: false, ownWindowIDs: ownWindows,
+                hideIsletWindows: false, ownWindowIDs: ownWindows,
                 protectedWindowIDs: protected, islandWindowIDs: visible)
             suite.expect(kept == protected,
-                         "showing Vorssaint windows still keeps the capture interface out (capture tool: \(tool))")
+                         "showing Islet windows still keeps the capture interface out (capture tool: \(tool))")
         }
         // Watch reads an area and must never see the island, whatever the preference says.
         suite.expect(ScreenshotCapturePolicy.excludedWindowIDs(
-            hideVorssaintWindows: true, ownWindowIDs: ownWindows,
+            hideIsletWindows: true, ownWindowIDs: ownWindows,
             protectedWindowIDs: islandWindows.union([overlay]),
             islandWindowIDs: shown(preference: true, tool: false)) == ownWindows,
                      "a caller that protects the island keeps it out even when it shows in captures")

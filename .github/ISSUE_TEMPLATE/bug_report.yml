@@ -73,7 +73,7 @@ body:
       description: Add screenshots or recordings if applicable.
 
   - type: input
-    id: vorssaint_version
+    id: islet_version
     attributes:
       label: Islet Version
       description: The number shown in Settings, on the About page.

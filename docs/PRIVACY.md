@@ -1,6 +1,6 @@
 # Privacy
 
-This fork of Vorssaint is local-only. It has no account, no cloud dashboard and no server of its own: screenshots, recordings and everything else stay on your Mac. It never uploads your content anywhere; the only connections it makes are the read-only lookups listed below.
+This fork of Islet is local-only. It has no account, no cloud dashboard and no server of its own: screenshots, recordings and everything else stay on your Mac. It never uploads your content anywhere; the only connections it makes are the read-only lookups listed below.
 
 ## The short version
 

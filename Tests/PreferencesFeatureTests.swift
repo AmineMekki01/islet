@@ -58,7 +58,7 @@ enum PreferencesFeatureTests {
             && !SettingsBackupSupport.keysToClear(whenImporting: [:])
                 .contains(DefaultsKey.notchLiquidGlassEnabled),
                "old backups with island settings can migrate their glass choice, while older backups keep the local choice")
-        let glassDomain = "vorss.tests.glass-migration.\(UUID().uuidString)"
+        let glassDomain = "islet.tests.glass-migration.\(UUID().uuidString)"
         let glassDefaults = UserDefaults(suiteName: glassDomain)!
         defer { glassDefaults.removePersistentDomain(forName: glassDomain) }
         Defaults.migrateLiquidGlassIsland(in: glassDefaults, domainName: glassDomain)
@@ -82,7 +82,7 @@ enum PreferencesFeatureTests {
         Defaults.migrateLiquidGlassIsland(in: glassDefaults, domainName: glassDomain)
         suite.expect(!glassDefaults.bool(forKey: DefaultsKey.notchLiquidGlassEnabled),
                "an explicit island choice survives later launches")
-        let companionDomain = "vorss.tests.companion-beta.\(UUID().uuidString)"
+        let companionDomain = "islet.tests.companion-beta.\(UUID().uuidString)"
         let companionDefaults = UserDefaults(suiteName: companionDomain)!
         defer { companionDefaults.removePersistentDomain(forName: companionDomain) }
         // Setup writes every feature's availability, the companion's as off.
@@ -162,8 +162,8 @@ enum PreferencesFeatureTests {
                "keep awake shortcut defaults to Ctrl+Opt+Cmd+K")
         suite.expect(registeredDefaults[DefaultsKey.keepAwakeIconTint] as? String == KeepAwakeIconTint.orange.rawValue,
                "keep-awake active icon tint defaults to orange")
-        suite.expect(registeredDefaults[DefaultsKey.keepAwakeActiveIcon] as? String == KeepAwakeActiveIcon.vorssaint.rawValue,
-               "keep-awake active icon defaults to the Vorssaint glyph")
+        suite.expect(registeredDefaults[DefaultsKey.keepAwakeActiveIcon] as? String == KeepAwakeActiveIcon.islet.rawValue,
+               "keep-awake active icon defaults to the Islet glyph")
         suite.expect(registeredDefaults[DefaultsKey.keepAwakeMouseJiggleEnabled] as? Bool == false,
                "Keep Awake mouse movement is opt-in")
         suite.expect(registeredDefaults[DefaultsKey.keepAwakeMouseJiggleInterval] as? Int == 5,
@@ -178,12 +178,12 @@ enum PreferencesFeatureTests {
                "invalid keep-awake active icon tint falls back to orange")
         suite.expect(Defaults.sanitizedKeepAwakeActiveIcon("coffee") == .coffee,
                "valid keep-awake active icon is preserved")
-        suite.expect(Defaults.sanitizedKeepAwakeActiveIcon("bad") == .vorssaint,
-               "invalid keep-awake active icon falls back to the Vorssaint glyph")
+        suite.expect(Defaults.sanitizedKeepAwakeActiveIcon("bad") == .islet,
+               "invalid keep-awake active icon falls back to the Islet glyph")
         suite.expect(KeepAwakeActiveIcon.eye.systemSymbolName == "eye.fill",
                "keep-awake eye option maps to its menu bar symbol")
         suite.expect(registeredDefaults[DefaultsKey.menuBarIconSymbol] as? String == "",
-               "the menu bar shows the Vorssaint glyph until a symbol is chosen")
+               "the menu bar shows the Islet glyph until a symbol is chosen")
         suite.expect(Defaults.sanitizedMenuBarIconSymbol("  bolt.fill\n") == "bolt.fill"
                      && Defaults.sanitizedMenuBarIconSymbol(" ") == ""
                      && Defaults.sanitizedMenuBarIconSymbol(nil) == "",
@@ -316,7 +316,7 @@ enum PreferencesFeatureTests {
             automaticSessionActive: true
         ) == .none, "the same unplug leaves an Any session running, which is why All exists")
         let automationEditor = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/KeepAwakeAutomationView.swift",
+            contentsOfFile: "Sources/Islet/UI/KeepAwakeAutomationView.swift",
             encoding: .utf8)) ?? ""
         suite.expect(automationEditor.contains(".pickerStyle(.segmented)")
                 && automationEditor.contains(".controlSize(compact ? .small : .regular)"),

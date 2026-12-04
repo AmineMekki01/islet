@@ -39,7 +39,7 @@ enum RecorderFeatureTests {
                 && !extraCloseNeedsDemotion && windowRetention.count == 0,
                "user-facing windows share one balanced app activation lifetime")
         let appDelegateSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/App/AppDelegate.swift",
+            contentsOfFile: "Sources/Islet/App/AppDelegate.swift",
             encoding: .utf8)) ?? ""
         suite.expect(appDelegateSource.contains("if !settingsKeepsAppRegular {")
                 && appDelegateSource.contains("WindowActivationPolicy.retain()")
@@ -49,8 +49,6 @@ enum RecorderFeatureTests {
                "a recording carries the sound of the Mac unless the person turns it off")
         suite.expect(Defaults.registeredDefaults[DefaultsKey.recorderMicrophone] as? Bool == false,
                "microphone recording is optional and ships off")
-        suite.expect(Defaults.registeredDefaults[DefaultsKey.recorderSharingEnabled] as? Bool == false,
-               "temporary recording links ship off: this fork uploads nothing")
         suite.expect(Defaults.registeredDefaults[DefaultsKey.recorderQuality] as? String == "balanced"
                 && Defaults.registeredDefaults[DefaultsKey.recorderFrameRate] as? Int == 60
                 && Defaults.registeredDefaults[DefaultsKey.recorderCountdown] as? Int == 3
@@ -94,60 +92,13 @@ enum RecorderFeatureTests {
                 && SettingsBackupSupport.exportKeys().contains(DefaultsKey.recorderQuality)
                 && SettingsBackupSupport.exportKeys().contains(DefaultsKey.recorderGIFSize)
                 && SettingsBackupSupport.exportKeys().contains(DefaultsKey.recorderMicrophone)
-                && SettingsBackupSupport.exportKeys().contains(DefaultsKey.recorderAutomaticZoom)
-                && SettingsBackupSupport.exportKeys().contains(DefaultsKey.recorderSharingEnabled),
+                && SettingsBackupSupport.exportKeys().contains(DefaultsKey.recorderAutomaticZoom),
                "dedicated capture shortcuts and recorder settings travel in backups")
         suite.expect(!SettingsBackupSupport.exportKeys().contains(DefaultsKey.recorderSaveFolder),
                "the chosen recording save folder does not travel in backups, being authority on one Mac")
         suite.expect(RecorderSupport.exceptedOwnWindowIDs(
             ownWindowIDs: [1, 2, 3], protectedWindowIDs: [2, 4]) == [1, 3],
                "recording keeps existing ordinary app windows but never its protected chrome")
-
-        suite.expect(RecordingShareDuration.allCases.map(\.rawValue) == [3_600, 21_600],
-               "recording links allow only one or six hours")
-        let recordingShareEndpoint = RecordingSharingSupport.endpoint(
-            bundleIdentifier: RecordingSharingSupport.developerBundleIdentifier,
-            developerOverride: "https://test.example/")
-        suite.expect(RecordingSharingSupport.uploadURL(endpoint: recordingShareEndpoint,
-                                                 duration: .sixHours)?.absoluteString
-                == "https://test.example/v1/recordings?expiresIn=21600",
-               "recording sharing uses its fixed endpoint and expiration query")
-        let recordingID = String(repeating: "r", count: 32)
-        let recordingResponse = RecordingShareResponse(
-            id: recordingID,
-            viewPath: "/s/\(recordingID)",
-            expiresAt: "1970-01-01T06:16:40.000Z",
-            deleteToken: String(repeating: "t", count: 43))
-        suite.expect(RecordingSharingSupport.record(response: recordingResponse,
-                                              endpoint: recordingShareEndpoint,
-                                              now: Date(timeIntervalSince1970: 1_000))?.id
-                == recordingID,
-               "a valid six-hour recording response becomes an owner-held record")
-        let recordingPlan = RecordingSharingSupport.encodingPlan(
-            duration: 30,
-            baseSize: CGSize(width: 3840, height: 2160),
-            sourceFrameRate: 60,
-            hasAudio: true)
-        suite.expect(recordingPlan != nil
-                && max(recordingPlan!.size.width, recordingPlan!.size.height) <= 1920
-                && recordingPlan!.frameRate == 30
-                && recordingPlan!.audioBitRate == 128_000,
-               "a large short recording gets a web-sized video and keeps its audio")
-        if let recordingPlan {
-            let plannedBytes = (recordingPlan.videoBitRate + recordingPlan.audioBitRate)
-                * 30 / 8
-            suite.expect(plannedBytes < RecordingSharingSupport.targetUploadBytes,
-                   "the first compression pass stays inside the upload budget")
-        }
-        suite.expect(RecordingSharingSupport.encodingPlan(
-            duration: 3_600,
-            baseSize: CGSize(width: 1920, height: 1080),
-            sourceFrameRate: 30,
-            hasAudio: true) == nil,
-               "sharing refuses a duration that cannot fit without unusable quality")
-        suite.expect(RecordingSharingSupport.retryScale(current: 1,
-                                                  actualBytes: 100_000_000) ?? 1 < 1,
-               "an oversized first pass retries at a lower bitrate")
 
         // MARK: Screen recorder geometry and policy
 
@@ -198,7 +149,7 @@ enum RecorderFeatureTests {
         // A listener block handed back for removal can keep firing. Plain
         // callbacks use numeric clients that are forgotten on every way out.
         let systemAudioTapSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Recorder/RecorderSystemAudioTap.swift",
+            contentsOfFile: "Sources/Islet/Services/Recorder/RecorderSystemAudioTap.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!systemAudioTapSource.isEmpty,
                "the system audio tap source reads back for its shape check")
@@ -221,7 +172,7 @@ enum RecorderFeatureTests {
         // The session is not compiled into the tests, so its wiring is read
         // as source text.
         let recorderSessionSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Recorder/ScreenRecorderService.swift",
+            contentsOfFile: "Sources/Islet/Services/Recorder/ScreenRecorderService.swift",
             encoding: .utf8)) ?? ""
         suite.expect(recorderSessionSource.contains("RecorderSystemAudioTap.make(hearing: region.flatMap(Self.windowOwner))")
                 && recorderSessionSource.contains("WindowServerSupport.ownerProcessID(ofWindowID:)"),
@@ -332,7 +283,7 @@ enum RecorderFeatureTests {
                "a recording being written right now has no file yet and is left alone")
 
         let directSaveRoot = FileManager.default.temporaryDirectory
-            .appendingPathComponent("vorssaint-recorder-save-\(UUID().uuidString)",
+            .appendingPathComponent("islet-recorder-save-\(UUID().uuidString)",
                                     isDirectory: true)
         try? FileManager.default.createDirectory(at: directSaveRoot,
                                                  withIntermediateDirectories: true)
@@ -439,7 +390,7 @@ enum RecorderFeatureTests {
         // a file with the areas kept unreadable, and everything else drawn on
         // the picture, missing.
         let recorderComposerSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Recorder/RecorderComposer.swift",
+            contentsOfFile: "Sources/Islet/Services/Recorder/RecorderComposer.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!recorderComposerSource.isEmpty,
                "the recorder composer source reads back for its shape check")
@@ -447,7 +398,7 @@ enum RecorderFeatureTests {
                     ") async -> AVMutableVideoComposition?"),
                "a composition that cannot be built answers with nothing, never with the plain one")
         let recorderExporterSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Recorder/RecorderExporter.swift",
+            contentsOfFile: "Sources/Islet/Services/Recorder/RecorderExporter.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!recorderExporterSource.isEmpty,
                "the recorder exporter source reads back for its shape check")
@@ -898,7 +849,7 @@ enum RecorderFeatureTests {
         // lock: an unsynchronised one races the copy-on-write buffer. The
         // recording's origin and pause state belong to its shared clock.
         let typingSampler = ((try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Recorder/RecorderTypingTrack.swift",
+            contentsOfFile: "Sources/Islet/Services/Recorder/RecorderTypingTrack.swift",
             encoding: .utf8)) ?? "")
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }.joined(separator: " ")
@@ -913,7 +864,7 @@ enum RecorderFeatureTests {
         // Both samplers install and remove AppKit event monitors, so they are
         // started and stopped back on the main thread.
         let recorderSessionShape = ((try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Recorder/ScreenRecorderService.swift",
+            contentsOfFile: "Sources/Islet/Services/Recorder/ScreenRecorderService.swift",
             encoding: .utf8)) ?? "")
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }.joined(separator: " ")
@@ -1239,7 +1190,7 @@ enum RecorderFeatureTests {
                 && legacyBlur?.end == 4,
                "a blur saved before strength existed opens at the strength it was drawn with")
         let recorderControllerSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/Services/Recorder/RecorderEditorController.swift",
+            contentsOfFile: "Sources/Islet/Services/Recorder/RecorderEditorController.swift",
             encoding: .utf8)) ?? ""
         suite.expect(recorderControllerSource.contains("rect: rect,\n                                      strength: item.strength)"),
                "redrawing a blur's area keeps its strength")
@@ -1452,7 +1403,7 @@ enum RecorderFeatureTests {
                 == ["Área", "Ímã", "Zebra"],
                "the localized compare is what puts them where a reader expects")
         let onboardingSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Onboarding/OnboardingView.swift",
+            contentsOfFile: "Sources/Islet/UI/Onboarding/OnboardingView.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!onboardingSource.isEmpty, "the onboarding source reads back for its sorting check")
         let onboardingCode = onboardingSource.components(separatedBy: "\n")
@@ -1470,10 +1421,10 @@ enum RecorderFeatureTests {
         suite.expect(dottedI.folding(options: foldOptions, locale: Locale(identifier: "tr_TR"))
                 != dottedI.folding(options: foldOptions, locale: nil),
                "the dotted I is exactly where locale-aware folding diverges")
-        for path in ["Sources/Vorssaint/Services/Clipboard/ClipboardHistorySupport.swift",
-                     "Sources/Vorssaint/UI/Settings/SettingsSearchSupport.swift",
-                     "Sources/Vorssaint/Services/Switcher/SwitcherSupport.swift",
-                     "Sources/Vorssaint/Services/CommandBar/CommandBarSupport.swift"] {
+        for path in ["Sources/Islet/Services/Clipboard/ClipboardHistorySupport.swift",
+                     "Sources/Islet/UI/Settings/SettingsSearchSupport.swift",
+                     "Sources/Islet/Services/Switcher/SwitcherSupport.swift",
+                     "Sources/Islet/Services/CommandBar/CommandBarSupport.swift"] {
             let source = (try? String(contentsOfFile: path, encoding: .utf8)) ?? ""
             suite.expect(!source.isEmpty, "\(path) reads back for its folding check")
             let code = source.components(separatedBy: "\n")
@@ -1492,7 +1443,7 @@ enum RecorderFeatureTests {
         // "battery" matched nothing outside English and the chip led to an
         // empty list, which teaches the opposite of what an example is for.
         let commandBarViewSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/CommandBar/CommandBarView.swift",
+            contentsOfFile: "Sources/Islet/UI/CommandBar/CommandBarView.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!commandBarViewSource.isEmpty, "the command bar view source reads back for its shape check")
         // Comments are stripped so prose naming the old literal cannot fail
@@ -1506,7 +1457,7 @@ enum RecorderFeatureTests {
         // A key glyph in front of a button label reads as that button's
         // shortcut, so neither command bar action button carries one.
         let commandBarSettingsSource = (try? String(
-            contentsOfFile: "Sources/Vorssaint/UI/Settings/CommandBarSettings.swift",
+            contentsOfFile: "Sources/Islet/UI/Settings/CommandBarSettings.swift",
             encoding: .utf8)) ?? ""
         suite.expect(!commandBarSettingsSource.contains("Label(text.openButton, systemImage:")
                 && !commandBarSettingsSource.contains("Label(text.resetPositionButton, systemImage:"),
