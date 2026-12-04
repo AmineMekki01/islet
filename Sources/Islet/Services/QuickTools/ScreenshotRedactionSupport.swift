@@ -4,12 +4,13 @@
 import CoreGraphics
 import Foundation
 
-/// Finds what Auto-redact covers: emails, phone numbers and card numbers in
-/// the words the editor already recognized, and faces. Everything runs on
+/// Finds what Auto-redact covers: emails, phone numbers, card numbers,
+/// IBANs, API keys and passwords, and street addresses in the words the
+/// editor already recognized, and faces. Everything runs on
 /// this Mac.
 enum ScreenshotRedactionSupport {
     enum Kind: Equatable {
-        case email, phone, card, face
+        case email, phone, card, iban, secret, address, face
     }
 
     struct Finding: Equatable {
@@ -43,27 +44,66 @@ enum ScreenshotRedactionSupport {
         return findings.sorted { ($0.rect.minY, $0.rect.minX) < ($1.rect.minY, $1.rect.minX) }
     }
 
-    /// The character ranges of every email, phone and card number in one line.
+    /// The character ranges of everything sensitive in one line. The most
+    /// specific kinds go first; a later match that overlaps one is dropped.
     static func matches(in text: String) -> [(Kind, NSRange)] {
-        let whole = NSRange(location: 0, length: (text as NSString).length)
+        let nsText = text as NSString
+        let whole = NSRange(location: 0, length: nsText.length)
         var found: [(Kind, NSRange)] = []
+        func add(_ kind: Kind, _ range: NSRange) {
+            guard range.length > 0,
+                  !found.contains(where: { NSIntersectionRange($0.1, range).length > 0 })
+            else { return }
+            found.append((kind, range))
+        }
         for match in emailPattern.matches(in: text, range: whole) {
-            found.append((.email, match.range))
+            add(.email, match.range)
+        }
+        for match in secretPattern.matches(in: text, range: whole) {
+            add(.secret, match.range)
+        }
+        // After "Password:" or "API key =", only the value is hidden.
+        for match in secretLabelPattern.matches(in: text, range: whole) {
+            add(.secret, match.range(at: 1))
+        }
+        for match in ibanPattern.matches(in: text, range: whole)
+        where ibanValid(nsText.substring(with: match.range)) {
+            add(.iban, match.range)
         }
         for match in cardPattern.matches(in: text, range: whole) {
-            let digits = (text as NSString).substring(with: match.range).filter(\.isNumber)
+            let digits = nsText.substring(with: match.range).filter(\.isNumber)
             if (13...19).contains(digits.count), luhnValid(digits) {
-                found.append((.card, match.range))
+                add(.card, match.range)
             }
         }
-        for match in phoneDetector?.matches(in: text, range: whole) ?? [] {
-            let candidate = (text as NSString).substring(with: match.range)
-            guard looksLikePhone(candidate),
-                  !found.contains(where: { NSIntersectionRange($0.1, match.range).length > 0 })
-            else { continue }
-            found.append((.phone, match.range))
+        for match in phoneDetector?.matches(in: text, range: whole) ?? []
+        where looksLikePhone(nsText.substring(with: match.range)) {
+            add(.phone, match.range)
+        }
+        // The detector also takes some plain phrases for places; an address
+        // here has a house number or a postcode.
+        for match in addressDetector?.matches(in: text, range: whole) ?? []
+        where nsText.substring(with: match.range).contains(where: \.isNumber) {
+            add(.address, match.range)
         }
         return found
+    }
+
+    /// An IBAN: country, check digits and account, 15 to 34 characters once
+    /// spaces are removed, passing the ISO 7064 mod-97 check.
+    static func ibanValid(_ candidate: String) -> Bool {
+        let compact = candidate.filter { $0 != " " }.uppercased()
+        guard (15...34).contains(compact.count) else { return false }
+        var remainder = 0
+        for character in compact.dropFirst(4) + compact.prefix(4) {
+            guard let value = character.wholeNumberValue
+                    ?? character.asciiValue.flatMap({ (65...90).contains($0) ? Int($0) - 55 : nil })
+            else { return false }
+            for digit in String(value) {
+                remainder = (remainder * 10 + digit.wholeNumberValue!) % 97
+            }
+        }
+        return remainder == 1
     }
 
     /// The phone detector also takes dates, IDs and timestamps for numbers.
@@ -125,4 +165,25 @@ enum ScreenshotRedactionSupport {
         pattern: #"\d{4}[-.]\d{1,2}[-.]\d{1,2}|\d{1,2}[-.]\d{1,2}[-.]\d{2,4}"#)
     private static let phoneDetector = try? NSDataDetector(
         types: NSTextCheckingResult.CheckingType.phoneNumber.rawValue)
+    private static let addressDetector = try? NSDataDetector(
+        types: NSTextCheckingResult.CheckingType.address.rawValue)
+    /// Two letters, two check digits, then the account, grouped by four or not.
+    private static let ibanPattern = try! NSRegularExpression(
+        pattern: #"(?<![A-Z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?(?![A-Z0-9])"#)
+    /// Keys whose shape gives them away: OpenAI and Anthropic, GitHub, GitLab,
+    /// AWS, Slack, Google, Stripe, and JSON web tokens.
+    private static let secretPattern = try! NSRegularExpression(pattern: [
+        #"\bsk-[A-Za-z0-9_-]{20,}"#,
+        #"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})"#,
+        #"\bglpat-[A-Za-z0-9_-]{20,}"#,
+        #"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"#,
+        #"\bxox[abprs]-[A-Za-z0-9-]{10,}"#,
+        #"\bAIza[0-9A-Za-z_-]{35}"#,
+        #"\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}"#,
+        #"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"#,
+    ].joined(separator: "|"))
+    /// A value written after a password, secret, token or key label.
+    private static let secretLabelPattern = try! NSRegularExpression(
+        pattern: #"(?:password|passwd|pwd|passcode|secret|token|api[ _-]?key|mot de passe|passwort|contraseña|senha|parola)\s*[:=]\s*(\S{4,})"#,
+        options: .caseInsensitive)
 }
