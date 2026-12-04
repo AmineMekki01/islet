@@ -385,6 +385,7 @@ if (( TEST )); then
         Sources/Islet/Core/ScreenshotSearchStrings.swift
         Sources/Islet/Core/ScreenshotRedactStrings.swift
         Sources/Islet/Core/ScreenShareGuardStrings.swift
+        Sources/Islet/Core/AgentWaitingStrings.swift
         Sources/Islet/Core/NetworkActivityStrings.swift
         Sources/Islet/Core/WallpaperStrings.swift
         Sources/Islet/Services/Wallpaper/WallpaperSupport.swift

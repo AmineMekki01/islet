@@ -2738,6 +2738,32 @@ enum NotchAgentTests {
         store.closeEndedTurns(AgentSessionRegistry(running: [], ended: [], complete: true))
         suite.expect(store.live.count == 2 && !store.live.contains { $0.id == "/p/partial.jsonl" },
                      "a record that disappears ends the turn it was running")
+
+        // Claude Code marks its own record while it waits on the person.
+        write("600.json", #"{"pid":600,"sessionId":"asking","status":"waiting","waitingFor":"dialog open"}"#)
+        write("700.json", #"{"pid":700,"sessionId":"gone","status":"waiting"}"#)
+        registry = AgentSessionRegistry.read([folder]) { $0 == 600 }
+        suite.expect(registry.waiting == ["asking"], "only a running session reads as waiting on the person")
+        let asking = AgentUsageStore()
+        asking.reportsTransitions = true
+        asking.apply([.turnBegan(start), .turnContext(model: "", project: "site")], file: "/p/asking.jsonl",
+                     provider: .claude, tracksTurns: true, modified: start)
+        var marked = asking.markWaiting(["asking", "menu-only"])
+        suite.expect(marked.changed && marked.events == [.needsYou(provider: .claude, project: "site")]
+                        && asking.live.first?.needsYou == true,
+                     "a working turn whose session waits is marked and reported once; a waiting session with no turn is not")
+        marked = asking.markWaiting(["asking"])
+        suite.expect(!marked.changed && marked.events.isEmpty, "a turn still waiting is not reported again")
+        asking.closeIdleTurns(now: start.addingTimeInterval(3600), after: 600)
+        suite.expect(asking.live.count == 1, "a turn waiting on the person stays in view however long it is quiet")
+        marked = asking.markWaiting([])
+        suite.expect(marked.changed && marked.events.isEmpty && asking.live.first?.needsYou == false,
+                     "the mark clears once the session works again")
+        for language in AppLanguage.allCases {
+            let strings = FeatureStrings.agentWaiting(language)
+            suite.expect(!strings.alert.isEmpty && strings.needsYouFormat.components(separatedBy: "%@").count == 2,
+                         "waiting-agent texts are complete in \(language.rawValue)")
+        }
         suite.expect(AgentSessionRegistry.read([folder.appending(path: "missing")]) { _ in true }
                         == AgentSessionRegistry(running: [], ended: [], complete: true, listed: false),
                      "without a sessions folder the records say nothing")

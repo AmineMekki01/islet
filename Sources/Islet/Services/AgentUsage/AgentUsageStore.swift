@@ -429,7 +429,8 @@ final class AgentUsageStore {
     /// It waits aside for a while, since work can resume after an approval
     /// or a long command.
     func closeIdleTurns(now: Date, after idle: TimeInterval) {
-        for (file, turn) in turns where now.timeIntervalSince(turn.lastActivity) >= idle {
+        // A turn that waits on the person is quiet for that reason, and stays.
+        for (file, turn) in turns where !turn.needsYou && now.timeIntervalSince(turn.lastActivity) >= idle {
             turns[file] = nil
             waiting[file] = turn
         }
@@ -500,6 +501,24 @@ final class AgentUsageStore {
         waiting = waiting.filter { !ends($0) }
         settled = settled.filter { turns[$0.key] != nil || waiting[$0.key] != nil }
         return closed
+    }
+
+    /// Marks the Claude turns whose session waits on the person, and clears
+    /// the mark once it works again. A session waiting with no turn open, as
+    /// with a menu the person opened, is left alone. Returns whether a mark
+    /// changed and the turns that began to wait.
+    func markWaiting(_ sessions: Set<String>) -> (changed: Bool, events: [AgentUsageEvent]) {
+        var changed = false
+        var events: [AgentUsageEvent] = []
+        for (file, turn) in turns where turn.provider == .claude {
+            let session = ((file as NSString).lastPathComponent as NSString).deletingPathExtension
+            let needsYou = sessions.contains(session)
+            guard turn.needsYou != needsYou else { continue }
+            turns[file]?.needsYou = needsYou
+            changed = true
+            if needsYou, reportsTransitions { events.append(.needsYou(provider: .claude, project: turn.project)) }
+        }
+        return (changed, events)
     }
 
     var showsClaudeTurn: Bool { turns.values.contains { $0.provider == .claude } }
@@ -735,6 +754,8 @@ struct AgentSessionRegistry: Equatable {
     var running: Set<String> = []
     /// Session ids whose recorded process no longer runs.
     var ended: Set<String> = []
+    /// Running session ids Claude Code marks as waiting on the person.
+    var waiting: Set<String> = []
     /// False when a record could not be read, as while it is being written,
     /// so a missing session proves nothing.
     var complete = true
@@ -757,7 +778,12 @@ struct AgentSessionRegistry: Equatable {
                 // A session run in a container or virtual machine that shares
                 // this folder names a process this Mac cannot see.
                 if let domain = json["pidDomain"] as? String, domain != "darwin" { continue }
-                if isRunning(Int32(clamping: pid)) { registry.running.insert(session) } else { registry.ended.insert(session) }
+                if isRunning(Int32(clamping: pid)) {
+                    registry.running.insert(session)
+                    if json["status"] as? String == "waiting" { registry.waiting.insert(session) }
+                } else {
+                    registry.ended.insert(session)
+                }
             }
         }
         // A session resumed by a new process after an old one was killed.

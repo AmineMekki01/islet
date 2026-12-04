@@ -535,7 +535,11 @@ final class AgentUsageService: ObservableObject {
         guard store.showsClaudeTurn else { return false }
         let folders = roots.filter { $0.provider == .claude }
             .map { $0.url.deletingLastPathComponent().appending(path: "sessions", directoryHint: .isDirectory) }
-        return store.closeEndedTurns(AgentSessionRegistry.read(folders), atLaunch: atLaunch)
+        let registry = AgentSessionRegistry.read(folders)
+        let closed = store.closeEndedTurns(registry, atLaunch: atLaunch)
+        let marked = store.markWaiting(registry.waiting)
+        marked.events.forEach(report)
+        return closed || marked.changed
     }
 
     /// True when the log had entries to apply, or was gone and took a
@@ -746,6 +750,9 @@ final class AgentUsageService: ObservableObject {
                 guard self.providers.contains(provider), NotchAgentSupport.limitThreshold() != nil else { return }
             case .budgetReached:
                 guard NotchAgentSupport.dailyBudget() != nil else { return }
+            case .needsYou(let provider, _):
+                guard self.providers.contains(provider),
+                      UserDefaults.standard.bool(forKey: DefaultsKey.notchAgentsWaitingAlert) else { return }
             }
             self.events.send(event)
         }
