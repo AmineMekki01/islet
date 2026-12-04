@@ -884,6 +884,8 @@ struct ScreenshotEditorView: View {
 
             Divider().frame(height: 16).padding(.horizontal, 3)
 
+            autoRedactButton
+
             Button {
                 commitEditingTextIfNeeded()
                 guard let url = controller.shareFile() else {
@@ -943,6 +945,34 @@ struct ScreenshotEditorView: View {
                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.16), radius: 14, y: 4)
+    }
+
+    private var autoRedactButton: some View {
+        let redact = FeatureStrings.screenshotRedact(l10n.language)
+        return Button {
+            commitEditingTextIfNeeded()
+            model.autoRedact { count in
+                if count > 0 {
+                    QuickToolHUD.show(icon: "eye.slash", message: String(format: redact.doneFormat, count))
+                } else {
+                    QuickToolHUD.show(icon: "checkmark.shield", message: redact.nothingFound)
+                }
+            }
+        } label: {
+            Group {
+                if model.autoRedacting {
+                    ProgressView().controlSize(.mini)
+                } else {
+                    Image(systemName: "eye.slash")
+                }
+            }
+            .frame(width: 24, height: 24)
+        }
+        .buttonStyle(.borderless)
+        .disabled(model.autoRedacting)
+        .keyboardShortcut("r", modifiers: [.command, .shift])
+        .screenshotSafeHelp("\(redact.button)  (⌘⇧R)\n\(redact.help)")
+        .accessibilityLabel(redact.button)
     }
 
     // MARK: - Bottom row

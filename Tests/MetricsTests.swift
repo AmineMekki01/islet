@@ -112,6 +112,7 @@ struct MetricsTests {
                 ScreenshotOCRControlTests.run(suite)
                 ScreenshotPreviewHoverTests.run(suite)
                 ScreenshotWatermarkTests.run(suite)
+                ScreenshotRedactionTests.run(suite)
                 ScreenshotFeatureTests.run(suite)
                 RecentCapturePanelTests.run(suite)
                 ScreenshotSpotlightEditingTests.run(suite)
