@@ -55,7 +55,13 @@ struct NotchAgentStrip: View {
             Color.clear.frame(width: geometry.compactActivityCameraGap)
             Button { service.openActivity(.agents) } label: {
                 Group {
-                    if geometry.compactActivityWingWidth >= 42 {
+                    if live.contains(where: \.needsYou) {
+                        // Stays for as long as the agent waits on the person.
+                        Image(systemName: "hand.raised.fill")
+                            .font(.system(size: textSize, weight: .semibold))
+                            .foregroundStyle(.orange)
+                            .symbolEffect(.pulse)
+                    } else if geometry.compactActivityWingWidth >= 42 {
                         NotchAgentReadoutTimeline(readout: NotchAgentReadout(rawValue: readout) ?? .elapsed) { date in
                             let text = reading(at: date, live: live)
                             Text(text)

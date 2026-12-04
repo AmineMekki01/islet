@@ -152,6 +152,8 @@ struct AgentLiveSession: Equatable, Identifiable {
     var project: String
     var tokens: AgentTokens
     var cost: Double
+    /// The agent stopped to ask: a permission, a question, a plan to approve.
+    var needsYou = false
 }
 
 /// Something worth a moment in the closed island.
@@ -160,4 +162,5 @@ enum AgentUsageEvent: Equatable {
     case limitWarning(provider: AgentProvider, window: AgentLimitWindow)
     case limitReset(provider: AgentProvider, window: AgentLimitWindow)
     case budgetReached(spent: Double, budget: Double, partial: Bool)
+    case needsYou(provider: AgentProvider, project: String)
 }

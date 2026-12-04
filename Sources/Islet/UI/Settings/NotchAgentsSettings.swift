@@ -21,6 +21,7 @@ struct NotchAgentsSettingsControls: View {
     @AppStorage(DefaultsKey.notchAgentsLiveActivity) private var liveActivity = true
     @AppStorage(DefaultsKey.notchAgentsReadout) private var readout = NotchAgentReadout.elapsed.rawValue
     @AppStorage(DefaultsKey.notchAgentsFinishAlert) private var finishAlert = true
+    @AppStorage(DefaultsKey.notchAgentsWaitingAlert) private var waitingAlert = true
     @AppStorage(DefaultsKey.notchAgentsFinishMinimum) private var finishMinimum = NotchAgentSupport.defaultFinishMinimum
     @AppStorage(DefaultsKey.notchAgentsLimitAlert) private var limitAlert = true
     @AppStorage(DefaultsKey.notchAgentsLimitThreshold) private var limitThreshold = NotchAgentSupport.defaultLimitThreshold
@@ -109,6 +110,7 @@ struct NotchAgentsSettingsControls: View {
 
             Divider()
             Text(text.alerts).font(.subheadline.weight(.medium))
+            switchRow("hand.raised", FeatureStrings.agentWaiting(l10n.language).alert, isOn: $waitingAlert)
             switchRow("checkmark.circle", text.finishAlert, isOn: $finishAlert)
             if finishAlert {
                 SettingsMenuRow(symbol: "timer", title: text.finishAfter, selection: $finishMinimum) {

@@ -647,6 +647,9 @@ private struct NotchAgentLiveCard: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 4)
+                if session.needsYou {
+                    Image(systemName: "hand.raised.fill").font(.system(size: 9)).foregroundStyle(.orange)
+                }
                 Text(AgentFormat.clock(now.timeIntervalSince(session.started)))
                     .font(.system(size: 11, weight: .medium))
                     .monospacedDigit()

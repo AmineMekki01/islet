@@ -4699,6 +4699,10 @@ final class NotchService: ObservableObject {
             let amount = AgentFormat.cost(spent, partial: partial)
             show(NotchNotice(event: .agents, title: text.budgetTitle, detail: amount, symbol: "dollarsign.circle.fill",
                              accessibilityDetail: text.costDescription(amount, partial: partial)))
+        case .needsYou(let provider, let project):
+            show(NotchNotice(event: .agents,
+                             title: FeatureStrings.agentWaiting(L10n.shared.language).needsYou(provider.displayName),
+                             detail: project, symbol: "hand.raised.fill", agent: provider))
         }
     }
 
