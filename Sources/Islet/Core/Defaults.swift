@@ -1004,6 +1004,11 @@ enum DefaultsKey {
     // Legacy backup key. Resting content is now selected explicitly by notchIdleContent.
     static let notchMusicActivity = "notchMusicActivity"
     static let notchShowInCaptures = "notchShowInCaptures"
+    static let screenShareGuardEnabled = "screenShareGuardEnabled"
+    static let screenShareGuardHideDesktopIcons = "screenShareGuardHideDesktopIcons"
+    static let screenShareGuardWarnings = "screenShareGuardWarnings"
+    /// Set while the guard has hidden the desktop icons, so they return even after a crash.
+    static let screenShareGuardHidIcons = "screenShareGuardHidIcons"
     static let notchLockScreen = "notchLockScreen" // music and live activities over the lock screen
     static let notchLockSounds = "notchLockSounds" // padlock sounds as the Mac locks and unlocks
     // Companion: a small friend who rests in the closed island and is the Command Bar's face.
@@ -1621,6 +1626,9 @@ enum Defaults {
         DefaultsKey.notchTrackChange: true,
         DefaultsKey.notchMusicActivity: false,
         DefaultsKey.notchShowInCaptures: true,
+        DefaultsKey.screenShareGuardEnabled: true,
+        DefaultsKey.screenShareGuardHideDesktopIcons: false,
+        DefaultsKey.screenShareGuardWarnings: true,
         DefaultsKey.notchLockScreen: false,
         DefaultsKey.notchLockSounds: false,
         DefaultsKey.notchMascotEnabled: false,

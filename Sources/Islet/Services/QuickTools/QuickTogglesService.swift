@@ -239,6 +239,13 @@ final class QuickTogglesService: ObservableObject {
                          to: !desktopIconsShown)
     }
 
+    /// For the screen-share guard: hides the icons for a share and brings
+    /// them back after it.
+    func setDesktopIcons(shown: Bool) {
+        guard desktopIconsShown != shown else { return }
+        toggleFinderFlag(.desktopIcons, key: QuickTogglesSupport.createDesktopKey, to: shown)
+    }
+
     // MARK: - Disks
 
     /// Safely ejects every external volume, the on-demand cousin of the disk
