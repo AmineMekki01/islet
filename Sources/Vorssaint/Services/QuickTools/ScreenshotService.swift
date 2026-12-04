@@ -939,6 +939,7 @@ final class ScreenshotService: ObservableObject {
         do {
             try data.write(to: url, options: .atomic)
             ScreenshotSupport.markAsScreenCapture(url)
+            ScreenshotCaptureContext.current(for: capture.anchorRect)?.write(to: url)
             Task { @MainActor in ScreenshotTextIndex.shared.scheduleScan() }
             QuickToolHUD.show(icon: "camera.viewfinder",
                               message: String(format: strings.savedHUDFormat,
@@ -965,6 +966,7 @@ final class ScreenshotService: ObservableObject {
         do {
             try data.write(to: url, options: .atomic)
             ScreenshotSupport.markAsScreenCapture(url)
+            ScreenshotCaptureContext.current(for: capture.anchorRect)?.write(to: url)
             Task { @MainActor in ScreenshotTextIndex.shared.scheduleScan() }
         } catch {
             if let consumedNumber {

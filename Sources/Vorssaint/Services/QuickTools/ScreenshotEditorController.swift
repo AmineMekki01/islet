@@ -1435,9 +1435,13 @@ final class ScreenshotEditorController: NSObject, NSWindowDelegate {
         FeatureStrings.screenshot(L10n.shared.language)
     }
 
+    /// The app and window captured, read before the editor covers them.
+    private let captureContext: ScreenshotCaptureContext?
+
     init(capture: ScreenshotSelectionController.Capture) {
         model = ScreenshotEditorModel(image: capture.image, scale: capture.scale)
         sourceFormat = capture.sourceFormat
+        captureContext = ScreenshotCaptureContext.current(for: capture.anchorRect)
         super.init()
     }
 
@@ -1815,6 +1819,7 @@ final class ScreenshotEditorController: NSObject, NSWindowDelegate {
         do {
             try file.data.write(to: url, options: .atomic)
             ScreenshotSupport.markAsScreenCapture(url)
+            captureContext?.write(to: url)
             Task { @MainActor in ScreenshotTextIndex.shared.scheduleScan() }
             model.markExported()
             QuickToolHUD.show(icon: "camera.viewfinder",

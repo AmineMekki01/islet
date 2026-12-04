@@ -19,6 +19,17 @@ struct ScreenshotSearchStrings {
     let disabled: String
     let enableButton: String
     let revealInFinder: String
+    let relatedBadge: String
+    let findSimilar: String
+    let similarToFormat: String
+    let backToSearch: String
+    let filterAll: String
+    let filterToday: String
+    let filterThisWeek: String
+    let groupYesterday: String
+    let copyImage: String
+    let copyText: String
+    let keyboardHint: String
 }
 
 extension FeatureStrings {
@@ -48,7 +59,7 @@ extension ScreenshotSearchStrings {
         windowTitle: "Search Screenshots",
         subtitle: "Find a screenshot by any word that appears in it. Text is read on this Mac and never leaves it.",
         settingsToggle: "Make screenshots searchable",
-        settingsCaption: "Covers Islet’s screenshots and the ones macOS saves with ⌘⇧3 and ⌘⇧4. The text in each is read once, on this Mac, and only that text is kept, in Islet’s private folder.",
+        settingsCaption: "Covers Islet’s screenshots and the ones macOS saves with ⌘⇧3 and ⌘⇧4. The text in each is read once, on this Mac, and kept in Islet’s private folder; its words are also added to each file so Spotlight can find it.",
         openButton: "Search Screenshots",
         commandSubtitle: "Find a screenshot by the text in it",
         placeholder: "Search text in screenshots",
@@ -58,7 +69,18 @@ extension ScreenshotSearchStrings {
         noMatches: "No screenshot contains that text",
         disabled: "Screenshot search is off.",
         enableButton: "Turn On",
-        revealInFinder: "Show in Finder"
+        revealInFinder: "Show in Finder",
+        relatedBadge: "Similar meaning",
+        findSimilar: "Find Similar",
+        similarToFormat: "Looks like %@",
+        backToSearch: "Back to Search",
+        filterAll: "All",
+        filterToday: "Today",
+        filterThisWeek: "This Week",
+        groupYesterday: "Yesterday",
+        copyImage: "Copy Image",
+        copyText: "Copy Text",
+        keyboardHint: "↑↓←→ move · ↵ open · Space or ⌘Y preview · ⌘⇧C copy text · ⌥⌘C copy image"
     )
     static let ptBR = ScreenshotSearchStrings(
         windowTitle: "Pesquisar capturas",
@@ -74,7 +96,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Nenhuma captura contém esse texto",
         disabled: "A pesquisa de capturas está desligada.",
         enableButton: "Ligar",
-        revealInFinder: "Mostrar no Finder"
+        revealInFinder: "Mostrar no Finder",
+        relatedBadge: "Sentido parecido",
+        findSimilar: "Encontrar parecidas",
+        similarToFormat: "Parecidas com %@",
+        backToSearch: "Voltar à pesquisa",
+        filterAll: "Todas",
+        filterToday: "Hoje",
+        filterThisWeek: "Esta semana",
+        groupYesterday: "Ontem",
+        copyImage: "Copiar imagem",
+        copyText: "Copiar texto",
+        keyboardHint: "↑↓←→ mover · ↵ abrir · Espaço ou ⌘Y pré-visualizar · ⌘⇧C copiar texto · ⌥⌘C copiar imagem"
     )
     static let tr = ScreenshotSearchStrings(
         windowTitle: "Ekran Görüntülerinde Ara",
@@ -90,7 +123,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Bu metni içeren ekran görüntüsü yok",
         disabled: "Ekran görüntüsü araması kapalı.",
         enableButton: "Aç",
-        revealInFinder: "Finder’da Göster"
+        revealInFinder: "Finder’da Göster",
+        relatedBadge: "Benzer anlam",
+        findSimilar: "Benzerlerini Bul",
+        similarToFormat: "%@ benzeri",
+        backToSearch: "Aramaya Dön",
+        filterAll: "Tümü",
+        filterToday: "Bugün",
+        filterThisWeek: "Bu Hafta",
+        groupYesterday: "Dün",
+        copyImage: "Görüntüyü Kopyala",
+        copyText: "Metni Kopyala",
+        keyboardHint: "↑↓←→ gezin · ↵ aç · Boşluk veya ⌘Y önizle · ⌘⇧C metni kopyala · ⌥⌘C görüntüyü kopyala"
     )
     static let ru = ScreenshotSearchStrings(
         windowTitle: "Поиск по снимкам",
@@ -106,7 +150,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Ни на одном снимке нет такого текста",
         disabled: "Поиск по снимкам выключен.",
         enableButton: "Включить",
-        revealInFinder: "Показать в Finder"
+        revealInFinder: "Показать в Finder",
+        relatedBadge: "Похожий смысл",
+        findSimilar: "Найти похожие",
+        similarToFormat: "Похожие на %@",
+        backToSearch: "Назад к поиску",
+        filterAll: "Все",
+        filterToday: "Сегодня",
+        filterThisWeek: "На этой неделе",
+        groupYesterday: "Вчера",
+        copyImage: "Скопировать изображение",
+        copyText: "Скопировать текст",
+        keyboardHint: "↑↓←→ перемещение · ↵ открыть · Пробел или ⌘Y просмотр · ⌘⇧C скопировать текст · ⌥⌘C скопировать изображение"
     )
     static let es = ScreenshotSearchStrings(
         windowTitle: "Buscar capturas",
@@ -122,7 +177,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Ninguna captura contiene ese texto",
         disabled: "La búsqueda de capturas está desactivada.",
         enableButton: "Activar",
-        revealInFinder: "Mostrar en Finder"
+        revealInFinder: "Mostrar en Finder",
+        relatedBadge: "Significado similar",
+        findSimilar: "Buscar similares",
+        similarToFormat: "Parecidas a %@",
+        backToSearch: "Volver a la búsqueda",
+        filterAll: "Todas",
+        filterToday: "Hoy",
+        filterThisWeek: "Esta semana",
+        groupYesterday: "Ayer",
+        copyImage: "Copiar imagen",
+        copyText: "Copiar texto",
+        keyboardHint: "↑↓←→ moverse · ↵ abrir · Espacio o ⌘Y vista previa · ⌘⇧C copiar texto · ⌥⌘C copiar imagen"
     )
     static let sk = ScreenshotSearchStrings(
         windowTitle: "Hľadať v snímkach",
@@ -138,7 +204,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Žiadna snímka neobsahuje tento text",
         disabled: "Vyhľadávanie v snímkach je vypnuté.",
         enableButton: "Zapnúť",
-        revealInFinder: "Zobraziť vo Finderi"
+        revealInFinder: "Zobraziť vo Finderi",
+        relatedBadge: "Podobný význam",
+        findSimilar: "Nájsť podobné",
+        similarToFormat: "Podobné ako %@",
+        backToSearch: "Späť na hľadanie",
+        filterAll: "Všetky",
+        filterToday: "Dnes",
+        filterThisWeek: "Tento týždeň",
+        groupYesterday: "Včera",
+        copyImage: "Kopírovať obrázok",
+        copyText: "Kopírovať text",
+        keyboardHint: "↑↓←→ pohyb · ↵ otvoriť · Medzerník alebo ⌘Y náhľad · ⌘⇧C kopírovať text · ⌥⌘C kopírovať obrázok"
     )
     static let de = ScreenshotSearchStrings(
         windowTitle: "Bildschirmfotos durchsuchen",
@@ -154,7 +231,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Kein Bildschirmfoto enthält diesen Text",
         disabled: "Die Suche in Bildschirmfotos ist aus.",
         enableButton: "Einschalten",
-        revealInFinder: "Im Finder zeigen"
+        revealInFinder: "Im Finder zeigen",
+        relatedBadge: "Ähnliche Bedeutung",
+        findSimilar: "Ähnliche finden",
+        similarToFormat: "Ähnlich wie %@",
+        backToSearch: "Zurück zur Suche",
+        filterAll: "Alle",
+        filterToday: "Heute",
+        filterThisWeek: "Diese Woche",
+        groupYesterday: "Gestern",
+        copyImage: "Bild kopieren",
+        copyText: "Text kopieren",
+        keyboardHint: "↑↓←→ bewegen · ↵ öffnen · Leertaste oder ⌘Y Vorschau · ⌘⇧C Text kopieren · ⌥⌘C Bild kopieren"
     )
     static let fr = ScreenshotSearchStrings(
         windowTitle: "Rechercher dans les captures",
@@ -170,7 +258,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Aucune capture ne contient ce texte",
         disabled: "La recherche dans les captures est désactivée.",
         enableButton: "Activer",
-        revealInFinder: "Afficher dans le Finder"
+        revealInFinder: "Afficher dans le Finder",
+        relatedBadge: "Sens proche",
+        findSimilar: "Trouver des captures similaires",
+        similarToFormat: "Ressemble à %@",
+        backToSearch: "Retour à la recherche",
+        filterAll: "Toutes",
+        filterToday: "Aujourd’hui",
+        filterThisWeek: "Cette semaine",
+        groupYesterday: "Hier",
+        copyImage: "Copier l’image",
+        copyText: "Copier le texte",
+        keyboardHint: "↑↓←→ se déplacer · ↵ ouvrir · Espace ou ⌘Y aperçu · ⌘⇧C copier le texte · ⌥⌘C copier l’image"
     )
     static let it = ScreenshotSearchStrings(
         windowTitle: "Cerca negli screenshot",
@@ -186,7 +285,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Nessuno screenshot contiene quel testo",
         disabled: "La ricerca negli screenshot è disattivata.",
         enableButton: "Attiva",
-        revealInFinder: "Mostra nel Finder"
+        revealInFinder: "Mostra nel Finder",
+        relatedBadge: "Significato simile",
+        findSimilar: "Trova simili",
+        similarToFormat: "Simili a %@",
+        backToSearch: "Torna alla ricerca",
+        filterAll: "Tutti",
+        filterToday: "Oggi",
+        filterThisWeek: "Questa settimana",
+        groupYesterday: "Ieri",
+        copyImage: "Copia immagine",
+        copyText: "Copia testo",
+        keyboardHint: "↑↓←→ spostati · ↵ apri · Spazio o ⌘Y anteprima · ⌘⇧C copia testo · ⌥⌘C copia immagine"
     )
     static let ja = ScreenshotSearchStrings(
         windowTitle: "スクリーンショットを検索",
@@ -202,7 +312,18 @@ extension ScreenshotSearchStrings {
         noMatches: "その文字を含むスクリーンショットはありません",
         disabled: "スクリーンショット検索はオフです。",
         enableButton: "オンにする",
-        revealInFinder: "Finder で表示"
+        revealInFinder: "Finder で表示",
+        relatedBadge: "意味が近い",
+        findSimilar: "似たものを探す",
+        similarToFormat: "%@ に似たもの",
+        backToSearch: "検索に戻る",
+        filterAll: "すべて",
+        filterToday: "今日",
+        filterThisWeek: "今週",
+        groupYesterday: "昨日",
+        copyImage: "画像をコピー",
+        copyText: "テキストをコピー",
+        keyboardHint: "↑↓←→ 移動 · ↵ 開く · スペースまたは ⌘Y プレビュー · ⌘⇧C テキストをコピー · ⌥⌘C 画像をコピー"
     )
     static let ko = ScreenshotSearchStrings(
         windowTitle: "스크린샷 검색",
@@ -218,7 +339,18 @@ extension ScreenshotSearchStrings {
         noMatches: "그 텍스트가 있는 스크린샷이 없습니다",
         disabled: "스크린샷 검색이 꺼져 있습니다.",
         enableButton: "켜기",
-        revealInFinder: "Finder에서 보기"
+        revealInFinder: "Finder에서 보기",
+        relatedBadge: "비슷한 의미",
+        findSimilar: "비슷한 항목 찾기",
+        similarToFormat: "%@와(과) 비슷한 항목",
+        backToSearch: "검색으로 돌아가기",
+        filterAll: "전체",
+        filterToday: "오늘",
+        filterThisWeek: "이번 주",
+        groupYesterday: "어제",
+        copyImage: "이미지 복사",
+        copyText: "텍스트 복사",
+        keyboardHint: "↑↓←→ 이동 · ↵ 열기 · 스페이스 또는 ⌘Y 미리보기 · ⌘⇧C 텍스트 복사 · ⌥⌘C 이미지 복사"
     )
     static let uk = ScreenshotSearchStrings(
         windowTitle: "Пошук у знімках",
@@ -234,7 +366,18 @@ extension ScreenshotSearchStrings {
         noMatches: "Жоден знімок не містить цього тексту",
         disabled: "Пошук у знімках вимкнено.",
         enableButton: "Увімкнути",
-        revealInFinder: "Показати у Finder"
+        revealInFinder: "Показати у Finder",
+        relatedBadge: "Схожий зміст",
+        findSimilar: "Знайти схожі",
+        similarToFormat: "Схожі на %@",
+        backToSearch: "Назад до пошуку",
+        filterAll: "Усі",
+        filterToday: "Сьогодні",
+        filterThisWeek: "Цього тижня",
+        groupYesterday: "Учора",
+        copyImage: "Скопіювати зображення",
+        copyText: "Скопіювати текст",
+        keyboardHint: "↑↓←→ переміщення · ↵ відкрити · Пробіл або ⌘Y перегляд · ⌘⇧C скопіювати текст · ⌥⌘C скопіювати зображення"
     )
     static let zhHans = ScreenshotSearchStrings(
         windowTitle: "搜索截图",
@@ -250,7 +393,18 @@ extension ScreenshotSearchStrings {
         noMatches: "没有截图包含这段文字",
         disabled: "截图搜索已关闭。",
         enableButton: "打开",
-        revealInFinder: "在 Finder 中显示"
+        revealInFinder: "在 Finder 中显示",
+        relatedBadge: "含义相近",
+        findSimilar: "查找相似截图",
+        similarToFormat: "与 %@ 相似",
+        backToSearch: "返回搜索",
+        filterAll: "全部",
+        filterToday: "今天",
+        filterThisWeek: "本周",
+        groupYesterday: "昨天",
+        copyImage: "拷贝图像",
+        copyText: "拷贝文字",
+        keyboardHint: "↑↓←→ 移动 · ↵ 打开 · 空格或 ⌘Y 预览 · ⌘⇧C 拷贝文字 · ⌥⌘C 拷贝图像"
     )
     static let zhTW = ScreenshotSearchStrings(
         windowTitle: "搜尋截圖",
@@ -266,7 +420,18 @@ extension ScreenshotSearchStrings {
         noMatches: "沒有截圖包含這段文字",
         disabled: "截圖搜尋已關閉。",
         enableButton: "開啟",
-        revealInFinder: "在 Finder 中顯示"
+        revealInFinder: "在 Finder 中顯示",
+        relatedBadge: "含義相近",
+        findSimilar: "尋找相似截圖",
+        similarToFormat: "與 %@ 相似",
+        backToSearch: "返回搜尋",
+        filterAll: "全部",
+        filterToday: "今天",
+        filterThisWeek: "本週",
+        groupYesterday: "昨天",
+        copyImage: "拷貝影像",
+        copyText: "拷貝文字",
+        keyboardHint: "↑↓←→ 移動 · ↵ 打開 · 空白鍵或 ⌘Y 預覽 · ⌘⇧C 拷貝文字 · ⌥⌘C 拷貝影像"
     )
     static let zhHK = ScreenshotSearchStrings(
         windowTitle: "搜尋截圖",
@@ -282,6 +447,17 @@ extension ScreenshotSearchStrings {
         noMatches: "冇截圖有呢段文字",
         disabled: "截圖搜尋已關閉。",
         enableButton: "開啟",
-        revealInFinder: "喺 Finder 顯示"
+        revealInFinder: "喺 Finder 顯示",
+        relatedBadge: "意思相近",
+        findSimilar: "搵相似截圖",
+        similarToFormat: "同 %@ 相似",
+        backToSearch: "返回搜尋",
+        filterAll: "全部",
+        filterToday: "今日",
+        filterThisWeek: "今個星期",
+        groupYesterday: "尋日",
+        copyImage: "拷貝圖像",
+        copyText: "拷貝文字",
+        keyboardHint: "↑↓←→ 移動 · ↵ 打開 · 空白鍵或 ⌘Y 預覽 · ⌘⇧C 拷貝文字 · ⌥⌘C 拷貝圖像"
     )
 }

@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 Create documents in Finder, drag files out of the Command Bar, or open its emoji grid with a shortcut. The volume mixer can control apps such as the iOS Simulator, and clipboard history has larger cards and searchable descriptions for recent copies. Screen Recorder can now capture audio on its own. This update also improves the window switcher, menu bar readings, app removal and controls for displays and fans.
 
 ### Added
+- Search screenshots by any word in them, by meaning, or by the app and window they were taken in, with ⌃⌥⌘F or from Recent Captures. Results are grouped by day, can be filtered (Islet, macOS, today, this week, by app) and browsed from the keyboard with Quick Look. Find Similar shows screenshots that look alike. Islet’s captures and the ones macOS saves are covered, and Spotlight can find them by their text. Everything runs on the Mac.
+- Islet takes over ⌘⇧4 and ⌘⇧3 from macOS while it runs, saving captures straight to its folder, and gives them back when it quits.
 - Create files from Finder’s New File menu using text, Office and iWork templates or your own files. Enable the Finder extension in System Settings. Thanks to @hexwarrior6 and @buylife.
 - Drag a file from Command Bar search results into Finder to copy it with its original name, or into another app to attach it. Thanks to @Yeogibeom and @tevin-cole.
 - Open the Command Bar emoji grid with its own shortcut, navigate with the arrow keys and choose from three tile sizes. Taking over the system picker’s shortcut requires confirmation. Thanks to @iva-zhu.

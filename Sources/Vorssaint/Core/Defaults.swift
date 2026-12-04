@@ -733,6 +733,8 @@ enum DefaultsKey {
     static let screenshotLastCaptureShortcut = "screenshotLastCaptureShortcut"
     static let recentCapturesShortcutEnabled = "recentCapturesShortcutEnabled"
     static let recentCapturesShortcut = "recentCapturesShortcut"
+    static let screenshotSearchShortcutEnabled = "screenshotSearchShortcutEnabled"
+    static let screenshotSearchShortcut = "screenshotSearchShortcut"
     static let screenshotClipboardShortcutEnabled = "screenshotClipboardShortcutEnabled"
     static let screenshotClipboardShortcut = "screenshotClipboardShortcut"
     static let screenshotFreeze = "screenshotFreeze"
@@ -1988,6 +1990,8 @@ enum Defaults {
         DefaultsKey.screenshotLastCaptureShortcut: GlobalShortcut.screenshotLastCaptureDefault.storageValue,
         DefaultsKey.recentCapturesShortcutEnabled: false,
         DefaultsKey.recentCapturesShortcut: GlobalShortcut.recentCapturesDefault.storageValue,
+        DefaultsKey.screenshotSearchShortcutEnabled: true,
+        DefaultsKey.screenshotSearchShortcut: GlobalShortcut.screenshotSearchDefault.storageValue,
         DefaultsKey.screenshotClipboardShortcutEnabled: false,
         DefaultsKey.screenshotClipboardShortcut: GlobalShortcut.screenshotClipboardDefault.storageValue,
         DefaultsKey.screenshotFreeze: true,

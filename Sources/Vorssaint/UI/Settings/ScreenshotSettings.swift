@@ -638,6 +638,8 @@ private struct ScreenshotSearchSettings: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var index = ScreenshotTextIndex.shared
     @AppStorage(DefaultsKey.screenshotSearchEnabled) private var enabled = false
+    @AppStorage(DefaultsKey.screenshotSearchShortcutEnabled) private var shortcutEnabled = true
+    @ObservedObject private var captures = RecentCaptureService.shared
 
     var body: some View {
         let text = FeatureStrings.screenshotSearch(l10n.language)
@@ -655,6 +657,16 @@ private struct ScreenshotSearchSettings: View {
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button(text.openButton) { appDelegate()?.openScreenshotSearchWindow() }
+                }
+                Toggle(GlobalShortcutRole.screenshotSearch.title(l10n.s), isOn: $shortcutEnabled)
+                    .onChange(of: shortcutEnabled) { _, _ in captures.syncWithPreferences() }
+                ShortcutPreferenceRow(role: .screenshotSearch, isEnabled: shortcutEnabled) {
+                    captures.syncWithPreferences()
+                }
+                if shortcutEnabled, captures.searchShortcutRegistrationFailed {
+                    Text(l10n.s.shortcutUnavailable)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
                 }
             }
         } header: {
