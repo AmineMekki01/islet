@@ -63,7 +63,7 @@ extension BackupFeatureStrings {
         invalidFile: "이 파일은 유효한 Islet 백업이 아닙니다.",
         configFileButton: "설정 파일에 저장…",
         configFileConfirmTitle: "설정 파일에 저장할까요?",
-        configFileConfirmFormat: "현재 설정 전체가 %@에 기록되며, 파일이 이미 있으면 대체됩니다. Vorssaint는 실행할 때마다 이 파일을 적용하므로 여기에서 설정을 변경한 후에는 다시 저장하세요.",
+        configFileConfirmFormat: "현재 설정 전체가 %@에 기록되며, 파일이 이미 있으면 대체됩니다. Islet은 실행할 때마다 이 파일을 적용하므로 여기에서 설정을 변경한 후에는 다시 저장하세요.",
         configFileAction: "저장"
     )
     static let uk = BackupFeatureStrings(
@@ -270,10 +270,10 @@ extension BackupFeatureStrings {
         importConfigFileNotice: "再起動時には、読み込んだ値よりも XDG ファイルの設定が優先されます。",
         importMissingIslandBody: "このバックアップにはDynamic Islandの設定がありません。このMacの設定は維持されます。別のMacからコピーするには、Islet 3.4以降で再度書き出してください。その他の設定を読み込んだ後、アプリが再起動します。",
         importAction: "読み込んで再起動",
-        invalidFile: "このファイルは有効なVorssaintのバックアップではありません。",
+        invalidFile: "このファイルは有効なIsletのバックアップではありません。",
         configFileButton: "設定ファイルに保存…",
         configFileConfirmTitle: "設定ファイルに保存しますか?",
-        configFileConfirmFormat: "現在のすべての設定が%@に書き込まれます。ファイルがすでにある場合は置き換えられます。Vorssaintは起動するたびにこのファイルを適用するため、ここで設定を変更したら再度保存してください。",
+        configFileConfirmFormat: "現在のすべての設定が%@に書き込まれます。ファイルがすでにある場合は置き換えられます。Isletは起動するたびにこのファイルを適用するため、ここで設定を変更したら再度保存してください。",
         configFileAction: "保存"
     )
 

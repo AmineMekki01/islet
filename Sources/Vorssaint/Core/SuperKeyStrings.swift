@@ -206,7 +206,7 @@ extension SuperKeyStrings {
         soloInputSource: "Prepne zdroj vstupu; podržaním aktivujete Caps Lock",
         mappingForeignMapping: "Mapovanie klávesov inej aplikácie používa vybraný kláves. Odstráňte ho v tejto aplikácii: samotné ukončenie nestačí.",
         mappingSystemRefused: "macOS odmietol mapovanie klávesov. Znova pripojte klávesnicu alebo reštartujte Mac a potom to znova zapnite.",
-        keyboardTapRefused: "macOS nedovolil Vorssaintu sledovať klávesnicu. Islet vypnite a zapnite v Systémových nastaveniach › Súkromie a bezpečnosť › Prístupnosť a potom túto voľbu znova zapnite."
+        keyboardTapRefused: "macOS nedovolil Isletu sledovať klávesnicu. Islet vypnite a zapnite v Systémových nastaveniach › Súkromie a bezpečnosť › Prístupnosť a potom túto voľbu znova zapnite."
     )
 
     static let de = SuperKeyStrings(
@@ -326,7 +326,7 @@ extension SuperKeyStrings {
         soloInputSource: "입력 소스 전환(길게 눌러 Caps Lock)",
         mappingForeignMapping: "다른 앱의 키 매핑이 선택한 키를 사용하고 있습니다. 그 앱에서 매핑을 지우세요. 종료만으로는 사라지지 않습니다.",
         mappingSystemRefused: "macOS가 키 매핑을 거부했습니다. 키보드를 다시 연결하거나 Mac을 재시동한 뒤 이 기능을 켜세요.",
-        keyboardTapRefused: "macOS가 Vorssaint의 키보드 감시를 허용하지 않았습니다. 시스템 설정 › 개인정보 보호 및 보안 › 손쉬운 사용에서 Vorssaint를 껐다가 다시 켠 뒤 이 기능을 켜세요."
+        keyboardTapRefused: "macOS가 Islet의 키보드 감시를 허용하지 않았습니다. 시스템 설정 › 개인정보 보호 및 보안 › 손쉬운 사용에서 Islet을 껐다가 다시 켠 뒤 이 기능을 켜세요."
     )
 
     static let zhHans = SuperKeyStrings(

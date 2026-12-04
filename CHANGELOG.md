@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+Islet is a local-only fork of [Vorssaint](https://github.com/vorssaint/vorssaint-utils).
+Entries below the Unreleased section describe Vorssaint’s own releases, before the fork.
+
 ## [Unreleased]
 
 ### Summary

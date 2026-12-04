@@ -377,15 +377,15 @@ extension GeneralSettingsStrings {
     )
 
     static let ko = GeneralSettingsStrings(
-        pageDescription: "Vorssaint가 시작되는 방식, 모습, 그리고 메뉴 막대 패널에 표시되는 내용.",
-        appearanceCaption: "Vorssaint의 윈도우와 패널에만 적용되며 Mac 전체에는 영향을 주지 않습니다.",
+        pageDescription: "Islet이 시작되는 방식, 모습, 그리고 메뉴 막대 패널에 표시되는 내용.",
+        appearanceCaption: "Islet의 윈도우와 패널에만 적용되며 Mac 전체에는 영향을 주지 않습니다.",
         launchAtLoginCaption: "Mac을 켤 때마다 자동으로 열립니다.",
         liquidGlassCaption: "유리처럼 비치는 반투명 패널.",
         liquidGlassOtherWindows: "다른 윈도우와 패널",
         panelIntro: "메뉴 막대의 Islet 아이콘을 클릭하면 패널이 열립니다. 탭은 이 순서로 표시됩니다.",
         panelReorderHint: "드래그하여 순서를 바꾸고, 필요 없는 것은 끄세요.",
         menuBarIconTitle: "메뉴 막대 아이콘",
-        menuBarIconCaption: "Vorssaint가 메뉴 막대에 표시할 아이콘을 선택하세요.",
+        menuBarIconCaption: "Islet이 메뉴 막대에 표시할 아이콘을 선택하세요.",
         menuBarIconOther: "다른 심볼",
         menuBarIconOtherCaption: "SF Symbols의 심볼 이름을 입력하세요. 비워 두면 Islet 아이콘을 사용합니다.",
         menuBarIconUnknown: "이 Mac에는 해당 이름의 심볼이 없습니다.",

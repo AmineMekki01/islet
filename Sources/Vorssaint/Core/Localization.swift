@@ -1127,31 +1127,7 @@ struct Strings {
     let shortcutsPageCaption: String
     let shortcutsPageTitle: String
     let settingsSearchPlaceholder: String
-    let donateHeading: String
-    let donateMessage: String
-    let donateButton: String
-    let donateThanks: String
-    let supportIntroTitle: String
-    let supportIntroMessage: String
-    let supportIntroStarButton: String
-    let supportIntroStarMessage: String
-    /// A quiet line under the donation button inviting a GitHub star instead.
-    let supportIntroStarHint: String
-    let supportIntroCoffeeButton: String
-    let supportIntroLaterButton: String
     let supportIntroDoneButton: String
-    let discordIntroTitle: String
-    let discordIntroMessage: String
-    let discordIntroJoinButton: String
-    let communityIntroTitle: String
-    let communityIntroMessage: String
-    let communityIntroFollowButton: String
-    let homebrewOfficialIntroTitle: String
-    let homebrewOfficialIntroMessage: String
-    let homebrewOfficialIntroInstallLabel: String
-    let homebrewOfficialIntroMigrationTitle: String
-    let homebrewOfficialIntroMigrationMessage: String
-    let homebrewOfficialIntroCopyButton: String
     let updateShowcaseTitle: String
     let updateShowcaseMessage: String
     let updateShowcaseUnavailable: String
@@ -2278,30 +2254,7 @@ extension Strings {
         shortcutsPageCaption: "Edite aqui todos os atalhos globais dos recursos instalados neste Mac. Os inativos continuam salvos, mas não funcionam.",
         shortcutsPageTitle: "Atalhos de teclado",
         settingsSearchPlaceholder: "Buscar ajustes",
-        donateHeading: "Ajude o Islet a continuar crescendo",
-        donateMessage: "O Islet continua de graça, local e sem anúncios ou coleta de dados de uso. Se ele te ajuda, o Buy Me a Coffee é a única forma de apoiar seu desenvolvimento financeiramente.",
-        donateButton: "Apoiar no Buy Me a Coffee",
-        donateThanks: "Obrigado por estar aqui. 🖤",
-        supportIntroTitle: "Ajude o Islet a continuar crescendo",
-        supportIntroMessage: "O Islet continua de graça, local e sem anúncios ou coleta de dados de uso. Se ele te ajuda, o Buy Me a Coffee é a única forma de apoiar seu desenvolvimento financeiramente.",
-        supportIntroStarButton: "Dar uma estrela no GitHub",
-        supportIntroStarMessage: "Apoio financeiro nunca é esperado. Dar uma estrela no GitHub ajuda mais pessoas a encontrar o Islet e faz uma diferença enorme no desenvolvimento.",
-        supportIntroStarHint: "Uma estrela no GitHub também ajuda mais pessoas a conhecer o Islet e significa muito.",
-        supportIntroCoffeeButton: "Apoiar no Buy Me a Coffee",
-        supportIntroLaterButton: "Agora não",
         supportIntroDoneButton: "Concluir",
-        discordIntroTitle: "A comunidade do Islet no Discord está começando",
-        discordIntroMessage: "A comunidade do Islet é nova e ainda está em desenvolvimento. Entre desde o começo para conhecer outros usuários e ajudar a construir um espaço acolhedor em torno do app.",
-        discordIntroJoinButton: "Entrar na comunidade no Discord",
-        communityIntroTitle: "Vem ver antes de todo mundo",
-        communityIntroMessage: "Quem já me seguia no X viu várias novidades desta atualização antes de todo mundo. Lá eu posto prévias do que vem depois e mostro como funciona, para você já saber o básico antes mesmo da atualização sair. Segue lá e veja o que vem depois!",
-        communityIntroFollowButton: "Seguir @vorssaint no X",
-        homebrewOfficialIntroTitle: "Agora no catálogo oficial do Homebrew",
-        homebrewOfficialIntroMessage: "O Islet agora pode ser instalado direto do catálogo oficial do Homebrew.",
-        homebrewOfficialIntroInstallLabel: "Nova instalação",
-        homebrewOfficialIntroMigrationTitle: "Usava o tap antigo?",
-        homebrewOfficialIntroMigrationMessage: "Remova o tap uma vez. O app e seus ajustes continuam no lugar.",
-        homebrewOfficialIntroCopyButton: "Copiar comando",
         updateShowcaseTitle: "Novidades da 3.1.4",
         updateShowcaseMessage: "Veja uma prévia rápida das principais melhorias desta atualização.",
         updateShowcaseUnavailable: "Não foi possível carregar o vídeo agora. Você ainda pode continuar.",
@@ -3423,30 +3376,7 @@ extension Strings {
         shortcutsPageCaption: "Edit every global shortcut from the features installed on this Mac. Inactive shortcuts stay saved but do not run.",
         shortcutsPageTitle: "Keyboard shortcuts",
         settingsSearchPlaceholder: "Search settings",
-        donateHeading: "Help Islet keep growing",
-        donateMessage: "Islet stays free and local, with no ads or usage tracking. If it helps you, Buy Me a Coffee is the only way to help fund its development.",
-        donateButton: "Support on Buy Me a Coffee",
-        donateThanks: "Thank you for being here. 🖤",
-        supportIntroTitle: "Help Islet keep growing",
-        supportIntroMessage: "Islet stays free and local, with no ads or usage tracking. If it helps you, Buy Me a Coffee is the only way to help fund its development.",
-        supportIntroStarButton: "Star Islet on GitHub",
-        supportIntroStarMessage: "Financial support is never expected. A star on GitHub helps more people discover Islet and makes a real difference to its development.",
-        supportIntroStarHint: "A star on GitHub also helps more people find Islet, and it means a lot.",
-        supportIntroCoffeeButton: "Support on Buy Me a Coffee",
-        supportIntroLaterButton: "Not now",
         supportIntroDoneButton: "Done",
-        discordIntroTitle: "The Islet Discord community is just getting started",
-        discordIntroMessage: "The Islet community is new and still being built. Join early to meet other users and help build a welcoming space around the app.",
-        discordIntroJoinButton: "Join the Discord community",
-        communityIntroTitle: "See it before everyone else",
-        communityIntroMessage: "People who already followed me on X saw several changes in this update before anyone else. I post previews of what is coming and show how it works, so you already know the basics before the update ships. Follow along and see what comes next!",
-        communityIntroFollowButton: "Follow @vorssaint on X",
-        homebrewOfficialIntroTitle: "Now in the official Homebrew catalog",
-        homebrewOfficialIntroMessage: "Islet can now be installed directly from the official Homebrew catalog.",
-        homebrewOfficialIntroInstallLabel: "New installation",
-        homebrewOfficialIntroMigrationTitle: "Used the old tap?",
-        homebrewOfficialIntroMigrationMessage: "Remove the tap once. The app and your settings stay in place.",
-        homebrewOfficialIntroCopyButton: "Copy command",
         updateShowcaseTitle: "What’s new in 3.1.4",
         updateShowcaseMessage: "Take a quick look at the main improvements in this update.",
         updateShowcaseUnavailable: "The video could not load right now. You can still continue.",

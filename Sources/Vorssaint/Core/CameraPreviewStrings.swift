@@ -153,7 +153,7 @@ extension CameraPreviewFeatureStrings {
         panelCaption: "通話の前に写り方を確認できます",
         openButton: "プレビューを開く",
         cameraMenuLabel: "カメラ",
-        deniedMessage: "システム設定でVorssaintのカメラへのアクセスがオフになっています。",
+        deniedMessage: "システム設定でIsletのカメラへのアクセスがオフになっています。",
         noCameraMessage: "カメラが見つかりません",
         permName: "カメラ",
         permExplain: "プレビューウインドウにのみカメラを表示し、通話前に写り方を確認できます。録画されることはなく、Macの外に出ることもありません。"
@@ -165,7 +165,7 @@ extension CameraPreviewFeatureStrings {
         panelCaption: "통화 전에 내 모습을 확인하세요",
         openButton: "미리보기 열기",
         cameraMenuLabel: "카메라",
-        deniedMessage: "시스템 설정에서 Vorssaint의 카메라 접근이 꺼져 있습니다.",
+        deniedMessage: "시스템 설정에서 Islet의 카메라 접근이 꺼져 있습니다.",
         noCameraMessage: "카메라를 찾을 수 없습니다",
         permName: "카메라",
         permExplain: "미리보기 윈도우에만 카메라를 표시하여 통화 전에 모습을 확인할 수 있습니다. 아무것도 녹화되지 않으며 Mac 밖으로 나가지 않습니다."

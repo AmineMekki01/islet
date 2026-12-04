@@ -544,7 +544,7 @@ extension FanControlFeatureStrings {
         fanNameFormat: "ファン%d",
         rpmFormat: "%d RPM",
         allowControl: "ファン制御を許可",
-        approvalCaption: "保護されたファン制御を使うには、ログイン項目でVorssaintを許可してください。",
+        approvalCaption: "保護されたファン制御を使うには、ログイン項目でIsletを許可してください。",
         openSettings: "システム設定を開く",
         noFans: "このMacには制御可能なファンがありません。",
         unsupported: "このMacではファン制御を利用できません。",
@@ -583,7 +583,7 @@ extension FanControlFeatureStrings {
         hottestCPU: "最高CPU",
         hottestGPU: "最高GPU",
         gpuIdle: "GPU はアイドル状態",
-        helperUnavailable: "保護されたファンコントローラを利用できません。ログイン項目でVorssaintを許可してから、もう一度お試しください。",
+        helperUnavailable: "保護されたファンコントローラを利用できません。ログイン項目でIsletを許可してから、もう一度お試しください。",
         resumeAfterRestart: "再起動やスリープのあとに再開"
     )
 
@@ -595,7 +595,7 @@ extension FanControlFeatureStrings {
         fanNameFormat: "팬 %d",
         rpmFormat: "%d RPM",
         allowControl: "팬 제어 허용",
-        approvalCaption: "보호된 팬 제어를 사용하려면 로그인 항목에서 Vorssaint를 허용하세요.",
+        approvalCaption: "보호된 팬 제어를 사용하려면 로그인 항목에서 Islet을 허용하세요.",
         openSettings: "시스템 설정 열기",
         noFans: "이 Mac에는 제어 가능한 팬이 없습니다.",
         unsupported: "이 Mac에서는 팬 제어를 사용할 수 없습니다.",
@@ -634,7 +634,7 @@ extension FanControlFeatureStrings {
         hottestCPU: "가장 뜨거운 CPU",
         hottestGPU: "가장 뜨거운 GPU",
         gpuIdle: "GPU 유휴 상태",
-        helperUnavailable: "보호된 팬 컨트롤러를 사용할 수 없습니다. 로그인 항목에서 Vorssaint를 허용한 다음 다시 시도하세요.",
+        helperUnavailable: "보호된 팬 컨트롤러를 사용할 수 없습니다. 로그인 항목에서 Islet을 허용한 다음 다시 시도하세요.",
         resumeAfterRestart: "재시작 또는 잠자기 후 다시 적용"
     )
 
@@ -646,7 +646,7 @@ extension FanControlFeatureStrings {
         fanNameFormat: "风扇%d",
         rpmFormat: "%d RPM",
         allowControl: "允许风扇控制",
-        approvalCaption: "请在登录项中允许Vorssaint使用受保护的风扇控制。",
+        approvalCaption: "请在登录项中允许Islet使用受保护的风扇控制。",
         openSettings: "打开系统设置",
         noFans: "这台Mac没有可控风扇。",
         unsupported: "这台Mac不支持风扇控制。",
@@ -697,7 +697,7 @@ extension FanControlFeatureStrings {
         fanNameFormat: "風扇%d",
         rpmFormat: "%d RPM",
         allowControl: "允許風扇控制",
-        approvalCaption: "請在登入項目中允許Vorssaint使用受保護的風扇控制。",
+        approvalCaption: "請在登入項目中允許Islet使用受保護的風扇控制。",
         openSettings: "打開系統設定",
         noFans: "這台Mac沒有可控制的風扇。",
         unsupported: "這台Mac不支援風扇控制。",
@@ -748,7 +748,7 @@ extension FanControlFeatureStrings {
         fanNameFormat: "風扇%d",
         rpmFormat: "%d RPM",
         allowControl: "允許風扇控制",
-        approvalCaption: "請在登入項目中允許Vorssaint使用受保護的風扇控制。",
+        approvalCaption: "請在登入項目中允許Islet使用受保護的風扇控制。",
         openSettings: "開啟系統設定",
         noFans: "這部Mac沒有可控制的風扇。",
         unsupported: "這部Mac不支援風扇控制。",

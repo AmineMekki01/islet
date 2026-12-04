@@ -49,7 +49,7 @@ extension PermissionGuideStrings {
     static let ko = PermissionGuideStrings(
         title: "한 단계만 남았습니다",
         stepOpen: "macOS가 시스템 설정의 올바른 목록을 열었습니다.",
-        stepToggle: "그 목록에서 Vorssaint를 켜세요.",
+        stepToggle: "그 목록에서 Islet을 켜세요.",
         stepReturn: "여기로 돌아오세요. 이 카드가 자동으로 확인합니다.",
         waiting: "권한을 기다리는 중…",
         granted: "권한이 허용되었습니다!",
@@ -193,7 +193,7 @@ extension PermissionGuideStrings {
     static let ja = PermissionGuideStrings(
         title: "あと一歩",
         stepOpen: "macOSがシステム設定の該当リストを開きました。",
-        stepToggle: "そのリストでVorssaintをオンにしてください。",
+        stepToggle: "そのリストでIsletをオンにしてください。",
         stepReturn: "ここに戻ってください。このカードが自動で気づきます。",
         waiting: "許可を待っています…",
         granted: "許可されました！",

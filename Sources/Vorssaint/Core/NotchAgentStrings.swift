@@ -1252,7 +1252,7 @@ extension NotchAgentStrings {
         claudeLimitsStaleFormat: "Claudeアプリが最後に確認したのは%@です。",
         claudeLimitsMenuBar: "Claudeは、アイコンがメニューバーにあるあいだだけ上限を確認します。Claudeアプリの設定でアイコンをオンにすると、数分で上限がここに表示されます。",
         claudeLimitsNoApp: "プラン上限はClaude CodeかClaudeアプリから取得しますが、ClaudeアプリはこのMacにありません。それまでは、5時間のセッションをClaude Codeのアクティビティから推定します。",
-        claudeLimitsPrivacy: "Claude Codeが、ほかのマシンでの使用分も含めたアカウントの上限を、Vorssaintが読み取ることのない自身のサインインで確認します。プロンプトは送信しません。確認できない場合は、ClaudeアプリがこのMacに保存する割合を使います。",
+        claudeLimitsPrivacy: "Claude Codeが、ほかのマシンでの使用分も含めたアカウントの上限を、Isletが読み取ることのない自身のサインインで確認します。プロンプトは送信しません。確認できない場合は、ClaudeアプリがこのMacに保存する割合を使います。",
         claudeCodeMissing: "このMacにClaude Codeが見つかりません。",
         claudeCodeSignedOut: "アカウントの上限を確認できるよう、Claude Codeにサインインしてください。",
         claudeCodeOutdated: "アカウントの上限を確認できるよう、Claude Codeをアップデートしてください。",
@@ -1278,7 +1278,7 @@ extension NotchAgentStrings {
         resetsSignIn: "リセットを見るには、プランでCodexにサインインしてください",
         resetsUpdate: "ここでリセットを使うにはCodexをアップデートしてください",
         resetsCheckFailed: "リセットを確認できませんでした",
-        resetsHelp: "リセットを使うと、Codexのセッションと週の上限が同時に回復します。Codexは独自のサインイン情報でリセットを確認し、Vorssaintがそれを読み取ることはありません。")
+        resetsHelp: "リセットを使うと、Codexのセッションと週の上限が同時に回復します。Codexは独自のサインイン情報でリセットを確認し、Isletがそれを読み取ることはありません。")
 
     static let ko = NotchAgentStrings(
         title: "AI 에이전트",
@@ -1351,7 +1351,7 @@ extension NotchAgentStrings {
         claudeLimitsStaleFormat: "Claude 앱이 %@ 마지막으로 확인했습니다.",
         claudeLimitsMenuBar: "Claude는 아이콘이 메뉴 막대에 있을 때만 한도를 확인합니다. Claude 앱 설정에서 아이콘을 켜면 몇 분 안에 한도가 여기에 표시됩니다.",
         claudeLimitsNoApp: "플랜 한도는 Claude Code나 Claude 앱에서 가져오지만 이 Mac에는 Claude 앱이 없습니다. 그동안에는 5시간 세션을 Claude Code 활동으로 추정합니다.",
-        claudeLimitsPrivacy: "Claude Code가 Vorssaint가 읽지 않는 자체 로그인으로 다른 기기의 사용량을 포함한 계정 한도를 확인합니다. 프롬프트는 전송하지 않습니다. 확인할 수 없으면 Claude 앱이 이 Mac에 저장하는 비율을 사용합니다.",
+        claudeLimitsPrivacy: "Claude Code가 Islet이 읽지 않는 자체 로그인으로 다른 기기의 사용량을 포함한 계정 한도를 확인합니다. 프롬프트는 전송하지 않습니다. 확인할 수 없으면 Claude 앱이 이 Mac에 저장하는 비율을 사용합니다.",
         claudeCodeMissing: "이 Mac에서 Claude Code를 찾을 수 없습니다.",
         claudeCodeSignedOut: "계정 한도를 확인할 수 있도록 Claude Code에 로그인하세요.",
         claudeCodeOutdated: "계정 한도를 확인할 수 있도록 Claude Code를 업데이트하세요.",
@@ -1377,7 +1377,7 @@ extension NotchAgentStrings {
         resetsSignIn: "초기화를 보려면 플랜으로 Codex에 로그인하세요",
         resetsUpdate: "여기서 초기화를 사용하려면 Codex를 업데이트하세요",
         resetsCheckFailed: "초기화를 확인할 수 없습니다",
-        resetsHelp: "초기화를 사용하면 Codex의 세션 및 주간 한도가 한 번에 갱신됩니다. Codex는 자체 로그인으로 초기화를 확인하며, Vorssaint는 이를 읽지 않습니다.")
+        resetsHelp: "초기화를 사용하면 Codex의 세션 및 주간 한도가 한 번에 갱신됩니다. Codex는 자체 로그인으로 초기화를 확인하며, Islet은 이를 읽지 않습니다.")
 
     static let zhHans = NotchAgentStrings(
         title: "AI 智能体",

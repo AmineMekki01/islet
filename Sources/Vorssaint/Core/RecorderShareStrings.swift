@@ -148,7 +148,7 @@ extension RecorderShareStrings {
 
     static let ja = RecorderShareStrings(
         caption: "1時間または6時間を選びます。完成した動画はこのMacで100 MB未満に圧縮され、自動的に削除されます。",
-        privacyData: "Vorssaintが送信するのは、この録画から作成した完成動画、残した音声、選んだ有効期限だけです。名前、アカウント、デバイス識別子は送信しません。",
+        privacyData: "Isletが送信するのは、この録画から作成した完成動画、残した音声、選んだ有効期限だけです。名前、アカウント、デバイス識別子は送信しません。",
         privacyStorage: "不正利用を防ぐため、ネットワーク事業者とサービスは公開IPアドレスを一時的に処理します。動画とリンク情報は、リンクの削除時または期限切れ時に完全に削除されます。サービスはバックアップを作成しません。",
         privacyAccess: "リンクを知っている人は誰でも動画を閲覧、ダウンロード、保存、再配布できます。不正利用の確認のため、運営者は有効なリンクを確認できます。信頼できる相手とのみ共有してください。",
         compressing: "共有用に圧縮中…",
@@ -160,7 +160,7 @@ extension RecorderShareStrings {
 
     static let ko = RecorderShareStrings(
         caption: "1시간 또는 6시간을 선택하세요. 완성된 동영상은 이 Mac에서 100MB 미만으로 압축되고 자동으로 삭제됩니다.",
-        privacyData: "Vorssaint는 이 녹화에서 만든 최종 동영상과 유지한 오디오, 선택한 만료 시간만 전송합니다. 이름, 계정 또는 기기 식별자는 전송하지 않습니다.",
+        privacyData: "Islet은 이 녹화에서 만든 최종 동영상과 유지한 오디오, 선택한 만료 시간만 전송합니다. 이름, 계정 또는 기기 식별자는 전송하지 않습니다.",
         privacyStorage: "오용을 막기 위해 네트워크 제공업체와 서비스가 공개 IP 주소를 일시적으로 처리합니다. 동영상과 링크 정보는 링크를 삭제하거나 만료되면 영구 삭제됩니다. 서비스는 백업을 만들지 않습니다.",
         privacyAccess: "링크가 있는 사람은 누구나 동영상을 보고 다운로드하고 저장하거나 재배포할 수 있습니다. 서비스 운영자는 오용 검토를 위해 활성 링크를 볼 수 있습니다. 신뢰하는 사람에게만 공유하세요.",
         compressing: "공유용으로 압축 중…",
@@ -172,7 +172,7 @@ extension RecorderShareStrings {
 
     static let zhHans = RecorderShareStrings(
         caption: "选择1小时或6小时。最终视频会在这台Mac上压缩到100 MB以内，并自动删除。",
-        privacyData: "Vorssaint只会发送由这段录制生成的最终视频、你保留的音频和所选有效期，不会发送姓名、账户或设备标识符。",
+        privacyData: "Islet只会发送由这段录制生成的最终视频、你保留的音频和所选有效期，不会发送姓名、账户或设备标识符。",
         privacyStorage: "网络服务商和本服务会临时处理你的公网IP地址以防止滥用。删除链接或到期后，视频和链接信息会被永久删除。本服务不会创建备份。",
         privacyAccess: "任何获得链接的人都能查看、下载、保存或再次分发视频。服务运营者可查看有效链接以处理滥用问题。请只与信任的人分享。",
         compressing: "正在压缩以便分享…",
@@ -184,7 +184,7 @@ extension RecorderShareStrings {
 
     static let zhTW = RecorderShareStrings(
         caption: "選擇1小時或6小時。最終影片會在這台Mac上壓縮至100 MB以內，並自動刪除。",
-        privacyData: "Vorssaint只會傳送由這段錄製建立的最終影片、你保留的音訊和所選期限，不會傳送姓名、帳號或裝置識別碼。",
+        privacyData: "Islet只會傳送由這段錄製建立的最終影片、你保留的音訊和所選期限，不會傳送姓名、帳號或裝置識別碼。",
         privacyStorage: "網路服務商與本服務會暫時處理你的公開IP位址以防止濫用。刪除連結或到期後，影片與連結資料會被永久刪除。本服務不會建立備份。",
         privacyAccess: "任何取得連結的人都能檢視、下載、儲存或再次散佈影片。服務營運者可檢視有效連結以處理濫用問題。請只與信任的人分享。",
         compressing: "正在壓縮以供分享…",
@@ -196,7 +196,7 @@ extension RecorderShareStrings {
 
     static let zhHK = RecorderShareStrings(
         caption: "選擇1小時或6小時。最終影片會在這部Mac上壓縮至100 MB以內，並自動刪除。",
-        privacyData: "Vorssaint只會傳送由這段錄製建立的最終影片、你保留的音訊和所選期限，不會傳送姓名、帳戶或裝置識別碼。",
+        privacyData: "Islet只會傳送由這段錄製建立的最終影片、你保留的音訊和所選期限，不會傳送姓名、帳戶或裝置識別碼。",
         privacyStorage: "網絡供應商與本服務會暫時處理你的公開IP位址以防止濫用。刪除連結或到期後，影片與連結資料會被永久刪除。本服務不會建立備份。",
         privacyAccess: "任何取得連結的人都能檢視、下載、儲存或再次分發影片。服務營運者可檢視有效連結以處理濫用問題。請只與信任的人分享。",
         compressing: "正在壓縮以供分享…",

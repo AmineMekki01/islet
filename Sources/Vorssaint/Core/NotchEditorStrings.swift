@@ -754,7 +754,7 @@ extension FeatureStrings {
             enableSettingFormat: "該当する設定で「%@」を有効にしてください。",
             showPageFormat: "コンテンツタブで「%@」を表示してください。",
             keyboardLightUnavailable: "このMacではキーボードのバックライトを制御できません。",
-            appPanelHint: "どの画面でも、メニューバーのVorssaintアイコンをクリックしたときにパネルを開く場所を選択します。",
+            appPanelHint: "どの画面でも、メニューバーのIsletアイコンをクリックしたときにパネルを開く場所を選択します。",
             hideMenuBarIcon: "メニューバーのアイコンを隠す",
             hideMenuBarIconHint: "設定とアプリのパネルはDynamic Islandから開けます。Dynamic Islandがオフかフルスクリーンで非表示のとき、またはアップデートの準備ができたときやマイクを消音したときは、アイコンが戻ります。",
             sections: "セクション",
