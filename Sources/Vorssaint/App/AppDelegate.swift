@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private var updateHighlightsWindow: NSWindow?
     private var updateHighlightsIsReview = false
     private var updatePreviewWindow: NSWindow?
+    private var networkActivityWindow: NSWindow?
     private var whatsNewWindow: NSWindow?
     private var screenshotSearchWindow: NSWindow?
     private var whatsNewIsReview = false
@@ -2102,6 +2103,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
     }
 
+    func openNetworkActivityWindow() {
+        // Show it only once the panel has closed: closing hands activation back
+        // to the previous app, which would otherwise bury the new window.
+        closePopover { [weak self] in self?.showNetworkActivityWindow() }
+    }
+
+    private func showNetworkActivityWindow() {
+        if networkActivityWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: NetworkActivityView()))
+            window.title = FeatureStrings.networkActivity(L10n.shared.language).windowTitle
+            window.styleMask = [.titled, .closable, .resizable, .miniaturizable]
+            window.isReleasedWhenClosed = false
+            window.isRestorable = false
+            window.hidesOnDeactivate = false
+            window.canHide = false
+            window.delegate = self
+            window.center()
+            networkActivityWindow = window
+            // Like Settings: a Dock and Command-Tab entry while it is open.
+            WindowActivationPolicy.retain()
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        networkActivityWindow?.makeKeyAndOrderFront(nil)
+    }
+
     private func positionSettingsWindow(_ window: NSWindow, force: Bool, on targetScreen: NSScreen? = nil) {
         window.contentView?.layoutSubtreeIfNeeded()
         let popoverWindow = popover.isShown ? popover.contentViewController?.view.window : nil
@@ -2835,6 +2861,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
         if window === updatePreviewWindow {
             updatePreviewWindow = nil
+        }
+        if window === networkActivityWindow {
+            // Dropping the view ends its onDisappear, which stops nettop sampling.
+            window.contentViewController = nil
+            networkActivityWindow = nil
+            WindowActivationPolicy.release()
         }
         if finishedUpdateIntro {
             DispatchQueue.main.async { [weak self] in self?.presentUpdateIntros() }

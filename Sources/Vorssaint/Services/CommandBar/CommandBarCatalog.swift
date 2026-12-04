@@ -831,6 +831,15 @@ enum CommandBarCatalog {
                     CommandBarService.shared.query = ""
                 }))
         }
+        if AppFeature.monitorNetwork.isAvailable {
+            let activity = FeatureStrings.networkActivity(language)
+            entries.append(CommandBarEntry(
+                id: "action.networkActivity",
+                title: activity.windowTitle,
+                subtitle: activity.commandSubtitle,
+                icon: .symbol("point.3.connected.trianglepath.dotted"),
+                run: { _ in afterBeat { appDelegate()?.openNetworkActivityWindow() } }))
+        }
         entries.append(CommandBarEntry(
             id: "action.restartApp",
             title: String(format: bar.restartAppFormat, AppInfo.name),
