@@ -27,6 +27,22 @@ enum ScreenshotRedactionTests {
                      "an ID in other groups is not a card, even when its checksum happens to pass")
         suite.expect(kinds("Due 2026-12-04, ref 20261204").isEmpty && kinds("Tél. 06 12 34 56 78") == [.phone],
                      "dates and bare IDs are not phones, while a grouped number is")
+        suite.expect(kinds("IBAN FR76 3000 6000 0112 3456 7890 189") == [.iban]
+                        && kinds("Pay to GB82WEST12345698765432") == [.iban],
+                     "IBANs are found grouped by four or written together")
+        suite.expect(kinds("Ref FR76 3000 6000 0112 3456 7890 188").isEmpty,
+                     "a code shaped like an IBAN that fails its check is left alone")
+        suite.expect(kinds("export OPENAI_API_KEY sk-proj-abcdefghijklmnop1234567890") == [.secret]
+                        && kinds("token ghp_abcdefghijklmnopqrstuvwxyz0123456789") == [.secret]
+                        && kinds("AKIAIOSFODNN7EXAMPLE in use") == [.secret],
+                     "API keys are found by their shape")
+        let labelled = "Password: hunter2!x"
+        suite.expect(Support.matches(in: labelled).map { (labelled as NSString).substring(with: $0.1) } == ["hunter2!x"],
+                     "after a password label only the value is hidden, not the label")
+        suite.expect(kinds("Reset your password in Settings").isEmpty,
+                     "the word password alone is not a secret")
+        suite.expect(kinds("Ship to 1 Infinite Loop, Cupertino, CA 95014") == [.address],
+                     "a street address is found")
         suite.expect(Support.luhnValid("79927398713") && !Support.luhnValid("79927398710"),
                      "the Luhn check accepts the reference number and rejects a changed digit")
 
