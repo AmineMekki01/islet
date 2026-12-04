@@ -70,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private var updatePreviewWindow: NSWindow?
     private var networkActivityWindow: NSWindow?
     private var whatsNewWindow: NSWindow?
+    private var screenshotSearchWindow: NSWindow?
     private var whatsNewIsReview = false
     private var updateWindowsKeepingAppRegular = Set<ObjectIdentifier>()
     private var settingsFloatsForWhatsNew = false
@@ -82,6 +83,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        Self.takeOverScreenshotsOnce()
+        // Catches up on screenshots saved or removed while Islet was not running.
+        ScreenshotTextIndex.shared.scheduleScan(after: 20)
         // Local-only fork: upload links do not exist, even if an older
         // install stored them as on.
         for key in [DefaultsKey.screenshotSharingEnabled, DefaultsKey.recorderSharingEnabled,
@@ -1984,6 +1988,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
 
     // MARK: - Windows
 
+    /// Once per install: Islet becomes the Mac's screenshot tool. ⌘⇧4 and
+    /// ⌘⇧3 are taken over from macOS while Islet runs (handed back on quit),
+    /// captures save straight to Islet's folder and are searchable. Each
+    /// choice stays editable in Settings afterwards.
+    private static func takeOverScreenshotsOnce() {
+        let defaults = UserDefaults.standard
+        let doneKey = "isletScreenshotTakeoverApplied"
+        guard !defaults.bool(forKey: doneKey), AppFeature.screenshot.isAvailable else { return }
+        defaults.set(true, forKey: doneKey)
+        let keys: [(shortcut: String, enabled: String, key: Int)] = [
+            (DefaultsKey.screenshotShortcut, DefaultsKey.screenshotShortcutEnabled, kVK_ANSI_4),
+            (DefaultsKey.screenshotFullScreenShortcut, DefaultsKey.screenshotFullScreenShortcutEnabled, kVK_ANSI_3),
+        ]
+        for entry in keys {
+            let shortcut = GlobalShortcut(keyCode: Int64(entry.key), modifiers: [.command, .shift])
+            defaults.set(shortcut.storageValue, forKey: entry.shortcut)
+            defaults.set(true, forKey: entry.enabled)
+            SystemShortcutTakeover.setTakeOver(entry.shortcut, true, shortcut: shortcut)
+        }
+        if ScreenshotDefaultAction.current == .none {
+            defaults.set(ScreenshotDefaultAction.save.rawValue, forKey: DefaultsKey.screenshotDefaultAction)
+        }
+        defaults.set(true, forKey: DefaultsKey.screenshotSearchEnabled)
+    }
+
+    func openScreenshotSearchWindow() {
+        // Shown once the panel has closed: closing hands activation back to
+        // the previous app, which would otherwise bury the new window.
+        closePopover { [weak self] in self?.showScreenshotSearchWindow() }
+    }
+
+    private func showScreenshotSearchWindow() {
+        if screenshotSearchWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: ScreenshotSearchView()))
+            window.title = FeatureStrings.screenshotSearch(L10n.shared.language).windowTitle
+            window.styleMask = [.titled, .closable, .resizable, .miniaturizable]
+            window.isReleasedWhenClosed = false
+            window.isRestorable = false
+            window.hidesOnDeactivate = false
+            window.delegate = self
+            window.center()
+            screenshotSearchWindow = window
+            WindowActivationPolicy.retain()
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        screenshotSearchWindow?.makeKeyAndOrderFront(nil)
+    }
+
     func openSettingsWindow() {
         // Intentionally does NOT close the panel: the panel uses applicationDefined
         // dismissal, so it stays open beside Settings for a live preview.
@@ -2764,6 +2816,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
             // moment the window reopens, on this page or any other.
             SecureInputMonitor.shared.setSettingsWindowOpen(false)
             SettingsWindowVisibility.shared.set(false)
+            return
+        }
+        if window === screenshotSearchWindow {
+            window.contentViewController = nil
+            screenshotSearchWindow = nil
+            WindowActivationPolicy.release()
             return
         }
         if window === onboardingWindow {

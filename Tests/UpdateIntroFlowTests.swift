@@ -47,6 +47,7 @@ enum UpdateIntroFlowTests {
         var updatePreviewWindow: NSWindow?
         var networkActivityWindow: NSWindow?
         var whatsNewWindow: NSWindow?
+        var screenshotSearchWindow: NSWindow?
         var whatsNewIsReview = false
         var updateWindowsKeepingAppRegular = Set<ObjectIdentifier>()
         var settingsFloatsForWhatsNew = false

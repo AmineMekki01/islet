@@ -63,6 +63,20 @@ struct RecentCapturesView: View {
             Label(text.title, systemImage: "clock.arrow.circlepath")
                 .font(.system(size: 12, weight: .semibold))
             Spacer()
+            if AppFeature.screenshot.isAvailable {
+                let search = FeatureStrings.screenshotSearch(l10n.language).windowTitle
+                Button {
+                    onClose?()
+                    appDelegate()?.openScreenshotSearchWindow()
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 22, height: 22)
+                }
+                .buttonStyle(.plain)
+                .help(search)
+                .accessibilityLabel(search)
+            }
             Button {
                 if inNotch { Self.confirmClearAboveIsland() } else { confirmingClear = true }
             } label: {

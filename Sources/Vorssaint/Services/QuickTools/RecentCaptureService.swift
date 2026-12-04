@@ -18,6 +18,10 @@ final class RecentCaptureService: ObservableObject {
 
     private let manager = FileManager.default
     private let hotkey = QuickToolHotkey(id: 21)
+    /// Opens screenshot search; lives here because it shares this service's lifecycle.
+    // 25 and up belong to ScreenCaptureService's per-tool hotkeys.
+    private let searchHotkey = QuickToolHotkey(id: 64)
+    @Published private(set) var searchShortcutRegistrationFailed = false
     private let queue = DispatchQueue(label: "com.aminemekki.islet.recent-captures",
                                       qos: .utility)
     private let generationLock = NSLock()
@@ -33,6 +37,7 @@ final class RecentCaptureService: ObservableObject {
     private init() {
         thumbnailCache.countLimit = ScreenshotSupport.recentCaptureLimit
         hotkey.onPress = { [weak self] in self?.showHistoryWindow() }
+        searchHotkey.onPress = { DispatchQueue.main.async { appDelegate()?.openScreenshotSearchWindow() } }
         reload()
     }
 
@@ -44,11 +49,19 @@ final class RecentCaptureService: ObservableObject {
                                             fallback: .recentCapturesDefault)
         shortcutRegistrationFailed = !hotkey.sync(enabled: enabled, shortcut: shortcut,
                                                   storageKey: DefaultsKey.recentCapturesShortcut)
+        let searchOn = AppFeature.screenshot.isAvailable
+            && UserDefaults.standard.bool(forKey: DefaultsKey.screenshotSearchEnabled)
+            && UserDefaults.standard.bool(forKey: DefaultsKey.screenshotSearchShortcutEnabled)
+        searchShortcutRegistrationFailed = !searchHotkey.sync(
+            enabled: searchOn,
+            shortcut: GlobalShortcut.saved(for: DefaultsKey.screenshotSearchShortcut, fallback: .screenshotSearchDefault),
+            storageKey: DefaultsKey.screenshotSearchShortcut)
         if !available { hideHistoryWindow() }
     }
 
     func suspend() {
         hotkey.unregister()
+        searchHotkey.unregister()
         hideHistoryWindow()
     }
 

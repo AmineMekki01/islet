@@ -373,6 +373,13 @@ enum CommandBarCatalog {
                 trouble: Permissions.shared.screenRecording && (!autoScroll || Permissions.shared.accessibility)
                     ? nil : .needsPermission,
                 run: { _ in afterBeat { ScreenshotService.shared.captureScrolling() } }))
+            let search = FeatureStrings.screenshotSearch(language)
+            entries.append(CommandBarEntry(
+                id: "action.screenshotSearch",
+                title: search.windowTitle,
+                subtitle: search.commandSubtitle,
+                icon: .symbol("text.magnifyingglass"),
+                run: { _ in afterBeat { appDelegate()?.openScreenshotSearchWindow() } }))
         }
         if AppFeature.screenRecorder.isAvailable {
             let recorder = FeatureStrings.recorder(language)

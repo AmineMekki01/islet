@@ -223,6 +223,9 @@ struct GlobalShortcut: Equatable, Hashable {
     // H opens capture history, on the same free control-option-command layer.
     static let recentCapturesDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_H),
                                                       modifiers: [.control, .option, .command])
+    // F finds a screenshot by its text, on the same layer.
+    static let screenshotSearchDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_F),
+                                                        modifiers: [.control, .option, .command])
     // P opens a copied image in the editor, beside the other screenshot tools.
     static let screenshotClipboardDefault = GlobalShortcut(keyCode: Int64(kVK_ANSI_P),
                                                            modifiers: [.control, .option, .command])
@@ -731,6 +734,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
     case screenshotLastCapture
     case screenshotUpload
     case recentCaptures
+    case screenshotSearch
     case screenshotClipboard
     case cameraPreview
     case radialMenu
@@ -771,6 +775,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .screenshotLastCapture: return DefaultsKey.screenshotLastCaptureShortcut
         case .screenshotUpload: return DefaultsKey.screenshotUploadShortcut
         case .recentCaptures: return DefaultsKey.recentCapturesShortcut
+        case .screenshotSearch: return DefaultsKey.screenshotSearchShortcut
         case .screenshotClipboard: return DefaultsKey.screenshotClipboardShortcut
         case .cameraPreview: return DefaultsKey.cameraPreviewShortcut
         case .radialMenu: return DefaultsKey.radialMenuShortcut
@@ -811,6 +816,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .screenshotLastCapture: return .screenshotLastCaptureDefault
         case .screenshotUpload: return .screenshotUploadDefault
         case .recentCaptures: return .recentCapturesDefault
+        case .screenshotSearch: return .screenshotSearchDefault
         case .screenshotClipboard: return .screenshotClipboardDefault
         case .cameraPreview: return .cameraPreviewDefault
         case .radialMenu: return .radialMenuDefault
@@ -895,6 +901,8 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
             return FeatureStrings.screenshot(L10n.shared.language).editLastCapture
         case .recentCaptures:
             return FeatureStrings.recentCaptures(L10n.shared.language).title
+        case .screenshotSearch:
+            return FeatureStrings.screenshotSearch(L10n.shared.language).windowTitle
         case .screenshotClipboard:
             return FeatureStrings.screenshot(L10n.shared.language).editClipboardImage
         case .cameraPreview: return FeatureStrings.cameraPreview(L10n.shared.language).pageTitle
@@ -965,6 +973,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .screenshotLastCapture: return [DefaultsKey.screenshotLastCaptureShortcutEnabled]
         case .screenshotUpload: return [DefaultsKey.screenshotUploadShortcutEnabled, DefaultsKey.screenshotSharingEnabled]
         case .recentCaptures: return [DefaultsKey.recentCapturesShortcutEnabled]
+        case .screenshotSearch: return [DefaultsKey.screenshotSearchShortcutEnabled, DefaultsKey.screenshotSearchEnabled]
         case .screenshotClipboard: return [DefaultsKey.screenshotClipboardShortcutEnabled]
         case .cameraPreview: return [DefaultsKey.cameraPreviewShortcutEnabled]
         case .radialMenu: return [DefaultsKey.radialMenuEnabled]
@@ -1000,7 +1009,7 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
         case .quitAll, .quitAllExceptFront: return .quitApps
         case .quickLauncher: return .quickLauncher
         case .screenshot, .screenshotScrolling, .screenshotFullScreen, .screenshotLastCapture, .recentCaptures,
-             .screenshotClipboard, .screenshotUpload:
+             .screenshotSearch, .screenshotClipboard, .screenshotUpload:
             return .screenshot
         case .cameraPreview: return .cameraPreview
         case .radialMenu: return .radialMenu
@@ -1105,7 +1114,8 @@ enum GlobalShortcutRole: CaseIterable, Identifiable {
     /// Chooser tools first, in chooser order, then shared history and screenshot extras.
     static let captureDisplayOrder: [GlobalShortcutRole] = [
         .screenshot, .screenRecorder, .screenOCR, .colorPicker, .screenshotScrolling,
-        .recentCaptures, .screenshotFullScreen, .screenshotLastCapture, .screenshotClipboard, .screenshotUpload,
+        .recentCaptures, .screenshotSearch, .screenshotFullScreen, .screenshotLastCapture, .screenshotClipboard,
+        .screenshotUpload,
     ]
 
     /// The given roles narrowed to the capture group, in display order. The
