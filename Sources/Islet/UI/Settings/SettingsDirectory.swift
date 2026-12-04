@@ -318,7 +318,10 @@ enum SettingsDirectory {
                                        keywords: [s.launchAtLogin, s.languageLabel,
                                                   FeatureStrings.appearance(language).label,
                                                   FeatureStrings.appearance(language).dark,
-                                                  FeatureStrings.feedback(language).sectionTitle] + liquidGlass,
+                                                  FeatureStrings.feedback(language).sectionTitle,
+                                                  FeatureStrings.screenShareGuard(language).title,
+                                                  FeatureStrings.screenShareGuard(language).warn,
+                                                  FeatureStrings.screenShareGuard(language).hideIcons] + liquidGlass,
                                        // The first title of each feature places its sidebar row,
                                        // so these follow the sidebar's order.
                                        featureKeywords: [

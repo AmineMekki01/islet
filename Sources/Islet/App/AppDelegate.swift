@@ -86,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         Self.takeOverScreenshotsOnce()
         // Catches up on screenshots saved or removed while Islet was not running.
         ScreenshotTextIndex.shared.scheduleScan(after: 20)
+        ScreenShareGuard.shared.start()
         // Before any window exists, so nothing is ever built with the wrong
         // appearance and then repainted.
         AppAppearanceController.shared.apply()

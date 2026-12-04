@@ -17,6 +17,9 @@ struct GeneralSettings: View {
     @State private var loginPending = false
     @State private var loginRefreshID = UUID()
     @AppStorage(DefaultsKey.hotkeyEnabled) private var hotkeyEnabled = true
+    @AppStorage(DefaultsKey.screenShareGuardEnabled) private var screenShareGuard = true
+    @AppStorage(DefaultsKey.screenShareGuardWarnings) private var screenShareGuardWarnings = true
+    @AppStorage(DefaultsKey.screenShareGuardHideDesktopIcons) private var screenShareGuardHideIcons = false
 
     private var text: GeneralSettingsStrings { FeatureStrings.generalSettings(l10n.language) }
     private var appearanceStrings: AppearanceStrings { FeatureStrings.appearance(l10n.language) }
@@ -29,6 +32,7 @@ struct GeneralSettings: View {
                 appearanceCard
                 if AppFeature.keepAwake.isAvailable {
                     shortcutCard
+                    screenShareGuardCard
                 }
             }
             .frame(maxWidth: 760)
@@ -117,6 +121,23 @@ struct GeneralSettings: View {
                 .padding(.leading, settingsRowTextInset)
             }
 #endif
+        }
+    }
+
+    private var screenShareGuardCard: some View {
+        let text = FeatureStrings.screenShareGuard(l10n.language)
+        return SettingsCard(title: text.title) {
+            SettingsRow(symbol: "eye.slash", title: text.title, caption: text.caption) {
+                Toggle(text.title, isOn: $screenShareGuard).labelsHidden().toggleStyle(.switch)
+            }
+            if screenShareGuard {
+                SettingsRow(symbol: "exclamationmark.triangle", title: text.warn, caption: nil) {
+                    Toggle(text.warn, isOn: $screenShareGuardWarnings).labelsHidden().toggleStyle(.switch)
+                }
+                SettingsRow(symbol: "menubar.dock.rectangle", title: text.hideIcons, caption: text.hideIconsCaption) {
+                    Toggle(text.hideIcons, isOn: $screenShareGuardHideIcons).labelsHidden().toggleStyle(.switch)
+                }
+            }
         }
     }
 

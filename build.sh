@@ -348,6 +348,7 @@ if (( TEST )); then
         Sources/Islet/Services/Notch/NotchCalendarSupport.swift
         Sources/Islet/Services/Notch/NotchKeepAwakeSupport.swift
         Sources/Islet/Services/Notch/NotchSupport.swift
+        Sources/Islet/Services/ScreenShareGuardSupport.swift
         Sources/Islet/Services/Notch/NotchMenuBarSpace.swift
         Sources/Islet/Services/Notch/NotchAudioLevelSupport.swift
         Sources/Islet/Services/Notch/NotchVolumeKeyGate.swift
@@ -383,6 +384,7 @@ if (( TEST )); then
         Sources/Islet/Core/CameraPreviewStrings.swift
         Sources/Islet/Core/ScreenshotSearchStrings.swift
         Sources/Islet/Core/ScreenshotRedactStrings.swift
+        Sources/Islet/Core/ScreenShareGuardStrings.swift
         Sources/Islet/Core/NetworkActivityStrings.swift
         Sources/Islet/Core/WallpaperStrings.swift
         Sources/Islet/Services/Wallpaper/WallpaperSupport.swift

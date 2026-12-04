@@ -1883,7 +1883,9 @@ enum NotchSupport {
     }
 
     static func showsInCaptures(in defaults: UserDefaults = .standard) -> Bool {
-        defaults.object(forKey: DefaultsKey.notchShowInCaptures) as? Bool ?? true
+        // The screen-share guard keeps the island out of another app's share.
+        guard !ScreenShareGuardSupport.active else { return false }
+        return defaults.object(forKey: DefaultsKey.notchShowInCaptures) as? Bool ?? true
     }
 
     /// The closed island may cover the menus instead of giving way to them.
