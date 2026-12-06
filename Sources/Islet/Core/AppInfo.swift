@@ -7,7 +7,7 @@ import Foundation
 enum AppInfo {
     static let name = "Islet"
     static let copyright = "© 2026 Islet, based on Vorssaint (GPL-3.0)"
-    static let repositoryURL = URL(string: "https://github.com/AmineMekki01/vorssaint-isolated")!
+    static let repositoryURL = URL(string: "https://github.com/AmineMekki01/islet")!
 
     /// Off: this fork publishes no signed releases, and the inherited updater
     /// would install the original Islet (signed by its team) over this build.
