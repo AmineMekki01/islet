@@ -89,4 +89,4 @@ This page describes how the current version of Islet behaves. If the app's behav
 
 ## Questions
 
-If anything here is unclear, open a question in [GitHub issues](https://github.com/AmineMekki01/vorssaint-isolated/issues), or have a look at [support](../SUPPORT.md).
+If anything here is unclear, open a question in [GitHub issues](https://github.com/AmineMekki01/islet/issues), or have a look at [support](../SUPPORT.md).

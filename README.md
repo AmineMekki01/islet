@@ -154,8 +154,8 @@ Reorder or hide panel sections, choose a compact layout, and export settings to 
 Islet is built from source; there are no prebuilt downloads. With Xcode Command Line Tools installed:
 
 ```sh
-git clone https://github.com/AmineMekki01/vorssaint-isolated.git
-cd vorssaint-isolated
+git clone https://github.com/AmineMekki01/islet.git
+cd islet
 ./build.sh --install        # build, copy to /Applications and launch
 ```
 
@@ -189,8 +189,8 @@ See the [permissions guide](docs/PERMISSIONS.md) for which features need access 
 ### Build it yourself
 
 ```sh
-git clone https://github.com/AmineMekki01/vorssaint-isolated.git
-cd vorssaint-isolated
+git clone https://github.com/AmineMekki01/islet.git
+cd islet
 ./build.sh --dev            # build the separate Developer variant
 ./build.sh --dev --install  # install and launch it
 ```
