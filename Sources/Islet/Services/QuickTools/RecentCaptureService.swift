@@ -388,6 +388,25 @@ final class RecentCaptureService: ObservableObject {
         restoreScreenshot(entry) { ScreenshotService.shared.openEditor(with: $0) }
     }
 
+    /// Puts a screenshot on the clipboard as the editor's Copy does, so it
+    /// can be pasted anywhere without opening it first.
+    func copy(_ entry: RecentCaptureEntry) {
+        guard entry.kind == .screenshot else { return }
+        queue.async { [weak self] in
+            let capture = self?.loadScreenshot(entry)
+            DispatchQueue.main.async {
+                let strings = FeatureStrings.screenshot(L10n.shared.language)
+                guard let capture, ScreenshotEditorController.copyImage(
+                    ScreenshotRenderer.Export(image: capture.image, scale: capture.scale),
+                    fileNamePrefix: strings.fileNamePrefix) else {
+                    NSSound.beep()
+                    return
+                }
+                QuickToolHUD.show(icon: "camera.viewfinder", message: strings.copiedHUD)
+            }
+        }
+    }
+
     private func restoreScreenshot(
         _ entry: RecentCaptureEntry,
         present: @escaping (ScreenshotSelectionController.Capture) -> Void = {
