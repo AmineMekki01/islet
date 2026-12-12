@@ -7,7 +7,7 @@
 
 <h1 align="center">Islet</h1>
 
-<p align="center"><em>A local-only fork of <a href="https://github.com/vorssaint/vorssaint-utils">Vorssaint</a>. Nothing you capture or type leaves your Mac.</em></p>
+<p align="center"><em>Local only. Nothing you capture or type leaves your Mac.</em></p>
 
 <p align="center">
   One menu bar icon doing the job of a dozen paid Mac apps.<br>
@@ -22,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/AmineMekki01/islet/releases"><img src="https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FAmineMekki01%2Fislet%2Fmain%2FResources%2FInfo.plist&query=%2F%2Fkey%5B.%3D%27CFBundleShortVersionString%27%5D%2Ffollowing-sibling%3A%3Astring%5B1%5D&label=version&color=green" alt="Islet version"></a>
   <a href="#what-you-need"><img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-black" alt="macOS 14 and newer, Apple Silicon"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License GPL 3.0 or later"></a>
 </p>
@@ -151,7 +152,11 @@ Reorder or hide panel sections, choose a compact layout, and export settings to 
 
 ## Install
 
-Islet is built from source; there are no prebuilt downloads. With Xcode Command Line Tools installed:
+Download the latest `Islet-<version>.dmg` from [Releases](https://github.com/AmineMekki01/islet/releases), open it and drag Islet to Applications.
+
+Releases are not signed with an Apple Developer ID, so macOS blocks the first launch. Open Islet once, then go to System Settings → Privacy & Security and choose Open Anyway. Islet does not update itself yet: download each new release the same way.
+
+Or build it from source, with Xcode Command Line Tools installed:
 
 ```sh
 git clone https://github.com/AmineMekki01/islet.git
