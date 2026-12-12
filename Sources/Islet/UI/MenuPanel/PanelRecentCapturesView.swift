@@ -169,6 +169,17 @@ struct RecentCapturesView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.mini)
+                    if entry.kind == .screenshot {
+                        let copy = FeatureStrings.screenshot(l10n.language).copyButton
+                        Button { history.copy(entry) } label: {
+                            Image(systemName: "doc.on.doc")
+                                .font(.system(size: 10, weight: .semibold))
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.mini)
+                        .help(copy)
+                        .accessibilityLabel(copy)
+                    }
                     Button {
                         history.remove(entry)
                     } label: {
