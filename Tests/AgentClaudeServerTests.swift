@@ -69,6 +69,20 @@ enum AgentClaudeServerTests {
                         && limits?.windows.first?.resetsAt == AgentTimestamp.parse("2026-10-15T10:39:59.973389Z")
                         && limits?.windows.first?.estimatedResetsAt == nil,
                      "structured CLI usage preserves account-wide percentages, model windows and exact resets")
+        func scoped(_ name: String, _ key: String, _ percent: Any, resets: String = "2026-10-17T23:00:00Z") -> [String: Any] {
+            ["kind": "weekly_scoped", "group": "weekly", "percent": percent, "resets_at": resets,
+             "scope": ["model": ["display_name": name, "id": NSNull()], "surface": NSNull()], "scope_key": key]
+        }
+        var listed = result()
+        var rates = listed["rate_limits"] as! [String: Any]
+        rates["limits"] = [["kind": "weekly_all", "percent": 9, "scope": NSNull()], scoped("Fable", "fable", 96),
+                           scoped("Opus", "opus", 70), scoped("Haiku", "haiku", 5, resets: "2026-10-15T06:00:00Z"),
+                           scoped("Bad", "bad", true)]
+        listed["rate_limits"] = rates
+        let fable = AgentClaudeServer.limits(listed, observed: now)
+        suite.expect(fable?.windows.map(\.id) == ["claude.fh", "claude.sd", "claude.so", "claude.fable"]
+                        && fable?.windows.last.map { $0.scope == "Fable" && $0.usedPercent == 96 && $0.kind == .weekly } == true,
+                     "a per-model weekly limit listed only in the generic list shows once, beside the named ones")
         suite.expect(AgentClaudeServer.limits(["rate_limits_available": false], observed: now) == nil
                         && AgentClaudeServer.limits(["rate_limits_available": true, "rate_limits": NSNull()], observed: now) == nil,
                      "unsupported or unavailable accounts never produce invented limits")

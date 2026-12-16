@@ -3354,6 +3354,23 @@ enum NotchAgentTests {
                         == [limits, codex, trend] && !AgentProvider.copilot.reportsLimits
                         && !NotchAgentSupport.tiles(cards: [.limits], providers: [.copilot]).contains(copilot),
                      "only agents whose local logs report plan allowances get a limits card")
+        func limitWindow(_ id: String, _ kind: AgentLimitWindow.Kind, _ scope: String?, _ used: Double) -> AgentLimitWindow {
+            AgentLimitWindow(id: id, kind: kind, minutes: kind == .session ? 300 : 10_080, scope: scope,
+                             usedPercent: used, resetsAt: nil)
+        }
+        let plan = [limitWindow("fh", .session, nil, 44), limitWindow("sd", .weekly, nil, 52),
+                    limitWindow("so", .weekly, "Opus", 20), limitWindow("fable", .weekly, "Fable", 96)]
+        suite.expect(NotchAgentSupport.limitRows(plan, fit: 3).map(\.id) == ["fh", "sd", "fable"]
+                        && NotchAgentSupport.limitRows(plan, fit: 2).map(\.id) == ["fh", "fable"]
+                        && NotchAgentSupport.limitRows(Array(plan.prefix(2)), fit: 3).map(\.id) == ["fh", "sd"],
+                     "a per-model week shows beside the account-wide one, never in place of it")
+        var withFable = AgentUsageSnapshot()
+        withFable.limits[.claude] = AgentLimits(provider: .claude, windows: plan, observedAt: Date(), source: .account)
+        let tall = NotchAgentSupport.tiles(cards: [.limits], providers: [.claude], snapshot: withFable)
+        suite.expect(tall.first?.limitRows == 3
+                        && NotchAgentSupport.height(of: tall) == NotchAgentSupport.cardHeight + NotchAgentSupport.limitRowHeight
+                        && NotchAgentSupport.height(of: [limits]) == NotchAgentSupport.cardHeight,
+                     "a limits card grows by one row only when it has a third limit to show")
         let resets = NotchAgentTile(card: .resets, provider: .codex)
         suite.expect(NotchAgentSupport.tiles(cards: [.resets, .spend], providers: [.claude, .codex, .copilot]) == [resets, spend]
                         && NotchAgentSupport.tiles(cards: [.resets, .spend], providers: [.claude, .copilot]) == [spend],
