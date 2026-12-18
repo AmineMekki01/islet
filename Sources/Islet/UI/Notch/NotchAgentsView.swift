@@ -119,7 +119,7 @@ struct NotchAgentsView: View {
                 NotchAgentLimitsCard(provider: provider, snapshot: snapshot, now: now,
                                      display: NotchAgentLimitDisplay(rawValue: display) ?? .remaining, text: text,
                                      account: account(tile, now: now),
-                                     accountName: provider == .claude ? claudeAccountName : nil)
+                                     accountName: provider == .claude ? claudeAccountName : nil, rows: tile.limitRows)
             }
         case .spend:
             NotchAgentSpendCard(snapshot: snapshot, providers: providers, period: shown, text: text)
@@ -258,6 +258,7 @@ private struct NotchAgentLimitsCard: View {
     let text: NotchAgentStrings
     var account: NotchAgentAccount? = nil
     var accountName: String? = nil
+    var rows = 2
     @Environment(\.locale) private var locale
 
     private var limits: AgentLimits? {
@@ -271,12 +272,9 @@ private struct NotchAgentLimitsCard: View {
         NotchAgentSupport.limitsAreStale(limits, provider: provider, account: account != nil, now: now)
     }
 
-    /// Two rows fit: the session and whichever longer window binds first.
+    /// As many rows as the tile made room for.
     private var windows: [AgentLimitWindow] {
-        let all = (limits?.windows ?? []).map { AgentLimitSupport.current($0, at: now) }
-        let session = all.first { $0.kind == .session }
-        let longer = all.filter { $0.kind != .session }.max { $0.usedPercent < $1.usedPercent }
-        return [session, longer].compactMap { $0 }
+        NotchAgentSupport.limitRows((limits?.windows ?? []).map { AgentLimitSupport.current($0, at: now) }, fit: rows)
     }
 
     var body: some View {

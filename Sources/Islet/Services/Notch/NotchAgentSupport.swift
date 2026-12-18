@@ -62,6 +62,8 @@ struct NotchAgentTile: Identifiable, Equatable {
     var namesDefaultAccount = false
     /// When nothing is running, the Now card lists each visible provider.
     var idleProviderCount = 0
+    /// Limit rows a limits card shows: two, or three with a per-model week.
+    var limitRows = 2
     var id: String { card.rawValue + (provider.map { "." + $0.rawValue } ?? "") + (accountID.map { "." + $0 } ?? "") }
 }
 
@@ -305,6 +307,21 @@ enum NotchAgentSupport {
     /// An account card also says when it was checked, and the Resets card
     /// beside account cards names the account its resets belong to.
     static let accountCardHeight: CGFloat = 116
+    /// A limit row's reading, meter and the gap above it.
+    static let limitRowHeight: CGFloat = 26
+
+    /// The session, then the week: with room for three, the account-wide
+    /// week and the fullest per-model one (Fable, Opus); with two, whichever
+    /// week binds first.
+    static func limitRows(_ all: [AgentLimitWindow], fit: Int) -> [AgentLimitWindow] {
+        let session = all.first { $0.kind == .session }
+        let longer = all.filter { $0.kind != .session }
+        let fullest = { (windows: [AgentLimitWindow]) in windows.max { $0.usedPercent < $1.usedPercent } }
+        let general = fullest(longer.filter { $0.scope == nil })
+        let scoped = fullest(longer.filter { $0.scope != nil })
+        guard fit >= 3, general != nil, scoped != nil else { return [session, fullest(longer)].compactMap { $0 } }
+        return [session, general, scoped].compactMap { $0 }
+    }
     /// An account card's reading, checked every five minutes, has missed two.
     static let accountStaleness: TimeInterval = 10 * 60
     /// Below this width every card takes a row of its own.
@@ -323,7 +340,10 @@ enum NotchAgentSupport {
                 if provider == .claude, let claudeAccount {
                     return [NotchAgentTile(card: .limits, provider: provider, accountID: claudeAccount)]
                 }
-                guard provider == .codex, !codexAccounts.isEmpty else { return [NotchAgentTile(card: .limits, provider: provider)] }
+                guard provider == .codex, !codexAccounts.isEmpty else {
+                    let rows = limitRows(snapshot.limits[provider]?.windows ?? [], fit: 3).count
+                    return [NotchAgentTile(card: .limits, provider: provider, limitRows: max(2, rows))]
+                }
                 return codexAccounts.map { NotchAgentTile(card: .limits, provider: provider, accountID: $0) }
             }
             // Banked resets belong to a Codex account: the default one, which
@@ -362,7 +382,8 @@ enum NotchAgentSupport {
 
     static func height(of row: [NotchAgentTile]) -> CGFloat {
         if row.contains(where: \.card.fullWidth) { return chartHeight }
-        let base = row.contains { $0.accountID != nil || $0.namesDefaultAccount } ? accountCardHeight : cardHeight
+        var base = row.contains { $0.accountID != nil || $0.namesDefaultAccount } ? accountCardHeight : cardHeight
+        base += limitRowHeight * CGFloat((row.map(\.limitRows).max() ?? 2) - 2)
         guard let count = row.first(where: { $0.idleProviderCount > 0 })?.idleProviderCount else { return base }
         // Vertical padding, header and header gap take 44 points. Each idle
         // mark needs 15 points, with a 5-point gap between providers.

@@ -139,7 +139,7 @@ enum AgentClaudeServer {
     static func limits(_ result: [String: Any], observed: Date) -> AgentLimits? {
         guard result["rate_limits_available"] as? Bool == true,
               let limits = result["rate_limits"] as? [String: Any] else { return nil }
-        let windows: [AgentLimitWindow] = [
+        var windows: [AgentLimitWindow] = [
             ("five_hour", AgentLimitWindow.Kind.session, 300, nil as String?),
             ("seven_day", .weekly, 10_080, nil),
             ("seven_day_opus", .weekly, 10_080, "Opus"),
@@ -157,6 +157,20 @@ enum AgentClaudeServer {
                 return AgentLimitWindow(id: "claude.\(id)", kind: kind, minutes: minutes, scope: scope,
                                         usedPercent: min(100, max(0, percent.doubleValue)), resetsAt: end)
             }
+        // Newer accounts list a weekly limit per model (Fable on Max) only
+        // here, without a key of its own above.
+        for entry in limits["limits"] as? [[String: Any]] ?? [] {
+            guard entry["kind"] as? String == "weekly_scoped",
+                  let key = entry["scope_key"] as? String, !key.isEmpty,
+                  let name = ((entry["scope"] as? [String: Any])?["model"] as? [String: Any])?["display_name"] as? String,
+                  !windows.contains(where: { $0.scope?.caseInsensitiveCompare(name) == .orderedSame }),
+                  let percent = entry["percent"] as? NSNumber,
+                  CFGetTypeID(percent) != CFBooleanGetTypeID(), percent.doubleValue.isFinite else { continue }
+            let end = (entry["resets_at"] as? String).flatMap(AgentTimestamp.parse)
+            if let end, end <= observed { continue }
+            windows.append(AgentLimitWindow(id: "claude.\(key)", kind: .weekly, minutes: 10_080, scope: name,
+                                            usedPercent: min(100, max(0, percent.doubleValue)), resetsAt: end))
+        }
         guard !windows.isEmpty else { return nil }
         return AgentLimits(provider: .claude, windows: windows, observedAt: observed, source: .account)
     }

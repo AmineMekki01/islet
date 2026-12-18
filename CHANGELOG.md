@@ -9,10 +9,18 @@ Entries below the Unreleased section describe Vorssaint’s own releases, before
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-16
+
 ### Summary
+The first Islet release. Islet keeps the island, clipboard history and scratchpad out of the picture while you share your screen, tells you when Claude Code is waiting on you, shows Claude's per-model weekly limits such as Fable, and lets you copy a screenshot straight from recent captures. It also brings everything below from Vorssaint's unreleased work.
+
 Create documents in Finder, drag files out of the Command Bar, or open its emoji grid with a shortcut. The volume mixer can control apps such as the iOS Simulator, and clipboard history has larger cards and searchable descriptions for recent copies. Screen Recorder can now capture audio on its own. This update also improves the window switcher, menu bar readings, app removal and controls for displays and fans.
 
 ### Added
+- While another app shares or records your screen, the island, clipboard history and scratchpad stay out of the picture, and Islet can warn when a password manager or bank page is visible.
+- The island tells you when Claude Code is waiting on you, for example for a permission, and shows a raised hand until you answer.
+- Claude's per-model weekly limits, such as Fable on Max plans, show beside the session and weekly limits.
+- Copy a screenshot from recent captures with one click.
 - Search screenshots by any word in them, by meaning, or by the app and window they were taken in, with ⌃⌥⌘F or from Recent Captures. Results are grouped by day, can be filtered (Islet, macOS, today, this week, by app) and browsed from the keyboard with Quick Look. Find Similar shows screenshots that look alike. Islet’s captures and the ones macOS saves are covered, and Spotlight can find them by their text. Everything runs on the Mac.
 - Islet takes over ⌘⇧4 and ⌘⇧3 from macOS while it runs, saving captures straight to its folder, and gives them back when it quits.
 - Create files from Finder’s New File menu using text, Office and iWork templates or your own files. Enable the Finder extension in System Settings. Thanks to @hexwarrior6 and @buylife.
@@ -34,7 +42,7 @@ Create documents in Finder, drag files out of the Command Bar, or open its emoji
 
 ### Fixed
 - The window switcher keeps its search field inside the panel and readable on light backgrounds. In the icon-row layout, the field follows the selected preview. Thanks to @iva-zhu and @musaAmir.
-- Brightness keys keep working on a monitor the system controls after the Mac wakes. If the system does not answer for the monitor right when the screen comes back, Vorssaint now asks again a few times instead of settling for the monitor's own control, which some monitors lock, for example while showing HDR. Thanks to @Narangor.
+- Brightness keys keep working on a monitor the system controls after the Mac wakes. If the system does not answer for the monitor right when the screen comes back, Islet now asks again a few times instead of settling for the monitor's own control, which some monitors lock, for example while showing HDR. Thanks to @Narangor.
 - Copy remains available on screenshot previews. Copying again after Save and Copy reuses the saved file when it still matches the capture. Automatic copying skips duplicate work and respects a newer clipboard item. Thanks to @kieled.
 - Shelf drag, sharing and file actions resolve slow or renamed files in the background. A delayed action follows the clicked item and expires when its panel closes. Thanks to @iva-zhu.
 - Mouse Navigation and Quit Protection can resume after macOS disables an input filter and the session becomes available again. Thanks to @iva-zhu.
