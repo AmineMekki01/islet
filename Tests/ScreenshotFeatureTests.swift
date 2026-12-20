@@ -43,8 +43,8 @@ enum ScreenshotFeatureTests {
         let ownScreenshotWindows: Set<CGWindowID> = [11, 12, 13]
         let protectedScreenshotWindows: Set<CGWindowID> = [12, 99]
         suite.expect(Defaults.registeredDefaults[DefaultsKey.screenshotHideIsletWindows]
-                as? Bool == true,
-               "screenshots hide Islet windows by default")
+                as? Bool == false,
+               "screenshots show Islet's Settings and panel unless asked to hide them")
         suite.expect(SettingsBackupSupport.exportKeys().contains(
             DefaultsKey.screenshotHideIsletWindows),
                "the screenshot window visibility preference travels in backups")

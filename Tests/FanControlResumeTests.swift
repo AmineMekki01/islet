@@ -212,6 +212,7 @@ enum FanControlResumeContract {
         let manual = FanControlConfiguration.manual(level: 100)
         func reset(resume: Bool = true, stored: FanControlConfiguration? = manual,
                    recovery: Bool = false) {
+            deliverRegistrationCallbacks() // None may reach the next case.
             Environment.available = true
             Service.appService.unregisterCalls = 0
             Service.appService.registerCalls = 0
@@ -299,6 +300,41 @@ enum FanControlResumeContract {
         service.requestStatus()
         suite.expect(defaults.string(forKey: DefaultsKey.fanControlHelperVersion) == Service.helperVersion,
                      "a compatible status reply still initializes an unversioned registration")
+
+        reset(resume: false, stored: nil)
+        service.panelIsVisible = true
+        service.statusResponse = nil
+        service.requestStatus()
+        deliverRegistrationCallbacks()
+        suite.expect(Service.appService.unregisterCalls == 1 && Service.appService.registerCalls == 1
+                        && service.accessState == .enabled && service.proxy.statusReads == 2,
+                     "a helper macOS refuses to start is registered again, once, and asked again")
+        service.requestStatus()
+        deliverRegistrationCallbacks()
+        suite.expect(Service.appService.unregisterCalls == 1, "a helper that still never answers is not renewed in a loop")
+        reset(resume: false, stored: nil)
+        service.panelIsVisible = true
+        service.proxy.holdNextStatus = true
+        service.requestStatus()
+        let waiting = service.requestGeneration
+        service.statusWentUnanswered(waiting - 1)
+        suite.expect(service.requestInFlight == .read && Service.appService.unregisterAttempts == 0,
+                     "an answered request's time limit never touches a later one")
+        service.statusResponse = .success(.empty)
+        service.statusWentUnanswered(waiting)
+        deliverRegistrationCallbacks()
+        suite.expect(Service.appService.unregisterCalls == 1 && Service.appService.registerCalls == 1
+                        && service.error == nil && service.requestInFlight == nil,
+                     "a request macOS leaves waiting forever renews the helper, which then answers")
+        for recovery in [true, false] {
+            reset(resume: false, stored: nil, recovery: recovery)
+            service.panelIsVisible = true
+            service.snapshot.isCooling = !recovery
+            service.statusResponse = nil
+            service.requestStatus()
+            suite.expect(Service.appService.unregisterAttempts == 0,
+                         "a silent helper that may still hold the fans keeps its registration")
+        }
 
         reset(recovery: true)
         defaults.values[DefaultsKey.fanControlHelperVersion] = Service.helperVersion

@@ -2,14 +2,10 @@
 // Copyright (C) 2026 Vorssaint
 
 import Foundation
-#if ISLET_DEVELOPMENT
 import Security
 import CryptoKit
-#endif
 
 enum FanControlIdentifiers {
-    static let teamID = "3D485NHW29"
-
     #if ISLET_DEVELOPMENT
     static let appBundleID = "com.aminemekki.islet.dev"
     #else
@@ -20,28 +16,21 @@ enum FanControlIdentifiers {
     static let plistName = "\(helperID).plist"
 
     static var appCodeRequirement: String {
-        #if ISLET_DEVELOPMENT
-        guard let hash = self.currentLeafCertificateSHA1() else {
-            return "identifier \"\(appBundleID)\" and certificate leaf = H\"0000000000000000000000000000000000000000\""
-        }
-        return "identifier \"\(appBundleID)\" and certificate leaf = H\"\(hash)\""
-        #else
-        return "anchor apple generic and certificate leaf[subject.OU] = \"\(teamID)\" and identifier \"\(appBundleID)\""
-        #endif
+        codeRequirement(identifier: appBundleID, leafSHA1: currentLeafCertificateSHA1())
     }
 
     static var helperCodeRequirement: String {
-        #if ISLET_DEVELOPMENT
-        guard let hash = self.currentLeafCertificateSHA1() else {
-            return "identifier \"\(helperID)\" and certificate leaf = H\"0000000000000000000000000000000000000000\""
-        }
-        return "identifier \"\(helperID)\" and certificate leaf = H\"\(hash)\""
-        #else
-        return "anchor apple generic and certificate leaf[subject.OU] = \"\(teamID)\" and identifier \"\(helperID)\""
-        #endif
+        codeRequirement(identifier: helperID, leafSHA1: currentLeafCertificateSHA1())
     }
 
-    #if ISLET_DEVELOPMENT
+    /// The app and its helper are signed together, so each accepts only a
+    /// peer with its own certificate. An ad-hoc build has none to compare and
+    /// is refused, since anyone could produce the same signature.
+    static func codeRequirement(identifier: String, leafSHA1: String?) -> String {
+        let hash = leafSHA1 ?? String(repeating: "0", count: 40)
+        return "identifier \"\(identifier)\" and certificate leaf = H\"\(hash)\""
+    }
+
     private static func currentLeafCertificateSHA1() -> String? {
         var dynamicCode: SecCode?
         guard SecCodeCopySelf([], &dynamicCode) == errSecSuccess,
@@ -70,7 +59,6 @@ enum FanControlIdentifiers {
         let digest = Insecure.SHA1.hash(data: data)
         return digest.map { String(format: "%02x", $0) }.joined()
     }
-    #endif
 }
 
 @objc protocol FanControlXPCProtocol {

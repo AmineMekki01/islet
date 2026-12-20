@@ -9,6 +9,12 @@ Entries below the Unreleased section describe Vorssaint’s own releases, before
 
 ## [Unreleased]
 
+### Changed
+- Screenshots now include Islet's own Settings and menu bar panel. Turn on Hide Islet windows in Screenshot settings to leave them out.
+
+### Fixed
+- Fan Control works in Islet's own builds instead of asking again for a permission that was already given. After an update, Islet registers its fan helper again if macOS refuses to start it.
+
 ## [3.5.0] - 2026-12-16
 
 ### Summary

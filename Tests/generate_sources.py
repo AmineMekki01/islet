@@ -705,6 +705,7 @@ def main():
                         "    static func recoverIfNeeded(", "    func syncWithPreferences(",
                         "    func refresh()", "    func panelDidAppear()", "    func panelDidDisappear()",
                         "    private func replaceRegistrationIfNeeded(",
+                        "    private func renewUnansweredRegistration(",
                         "    private func replaceReservedRegistration(",
                         "    func returnToSystem(", "    func forgetResume(", "    private func dismissStop(",
                         "    func resumePreferenceDidChange(",
@@ -727,6 +728,7 @@ def main():
                         "    private func finishSystemHandoff()", "    private func startTimerIfNeeded()",
                         "    private func recordInterruption(", "    private func observeFailedHandoff(",
                         "    private func poll(", "    private func heartbeat(",
+                        "    private func statusWentUnanswered(",
                         "    private func requestStatus(", "    private func connectionLost(",
                         "    private func beginRequest(", "    private func finishRequest("])
           + "}\n}\n")

@@ -637,6 +637,15 @@ private func runSelfTest() -> Bool {
           FanControlPolicy.validConfiguration(.curve([FanControlConfiguration.defaultCurve])),
           let encoded = SMCValueCodec.encode(4_800, type: "flt ", size: 4),
           SMCValueCodec.decode(encoded, type: "flt ") == 4_800 else { return false }
+    // A signed build trusts its own certificate; an ad-hoc one trusts nobody.
+    let leaf = String(repeating: "ab", count: 20)
+    let signed = FanControlIdentifiers.codeRequirement(identifier: "a.b", leafSHA1: leaf)
+    let adHoc = FanControlIdentifiers.codeRequirement(identifier: "a.b", leafSHA1: nil)
+    var parsed: SecRequirement?
+    guard signed == "identifier \"a.b\" and certificate leaf = H\"\(leaf)\"",
+          adHoc.contains(String(repeating: "0", count: 40)),
+          SecRequirementCreateWithString(signed as CFString, [], &parsed) == errSecSuccess,
+          SecRequirementCreateWithString(adHoc as CFString, [], &parsed) == errSecSuccess else { return false }
     print("fan-control-helper: ok")
     return true
 }
