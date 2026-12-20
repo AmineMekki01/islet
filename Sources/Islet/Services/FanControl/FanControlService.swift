@@ -644,7 +644,7 @@ final class FanControlService: ObservableObject {
                 else { self.checkUnregisterStatus(response) }
                 return
             }
-            guard let response else { return }
+            guard let response else { self.renewUnansweredRegistration(); return }
             self.applyStatus(response)
             // Bootstrap unversioned registrations. A compatible reply can also
             // come from an older daemon awaiting replacement after recovery.
@@ -655,6 +655,18 @@ final class FanControlService: ObservableObject {
                 self.replaceRegistrationIfNeeded(after: response)
             }
         }
+        // Past launchd's own five-second wait before it restarts the helper.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            self?.statusWentUnanswered(generation)
+        }
+    }
+
+    /// While macOS keeps refusing to start the helper, a request to it neither
+    /// fails nor returns. Give up on it as on a lost connection.
+    private func statusWentUnanswered(_ generation: Int) {
+        guard generation == requestGeneration, requestInFlight == .read, let connection else { return }
+        connection.invalidate()
+        connectionLost(connection)
     }
 
     private func send(_ operation: @escaping (FanControlXPCProtocol, @escaping (Data) -> Void) -> Void,
@@ -724,6 +736,8 @@ final class FanControlService: ObservableObject {
         if request == .prepareUnregister { isWorking = false; return }
         if hadActiveControl || request == .apply || request == .restore {
             observeFailedHandoff(nil)
+        } else if request == .read {
+            renewUnansweredRegistration()
         }
     }
 
@@ -836,7 +850,18 @@ final class FanControlService: ObservableObject {
         }
     }
 
-    private func replaceReservedRegistration(using reservation: NSXPCConnection) {
+    /// macOS ties a registration to the exact helper it was made for and
+    /// refuses to start a rebuilt one, which then never answers to be replaced.
+    /// Register it again, once, when nothing suggests the fans are held.
+    private func renewUnansweredRegistration() {
+        guard panelIsVisible, accessState == .enabled, AppFeature.fanControl.isAvailable,
+              !checkingUnregister, !hadActiveControl, !snapshot.isCooling,
+              !UserDefaults.standard.bool(forKey: DefaultsKey.fanControlRecoveryNeeded),
+              registrationAttemptedVersion != Self.helperVersion else { return }
+        replaceReservedRegistration(using: connection)
+    }
+
+    private func replaceReservedRegistration(using reservation: NSXPCConnection?) {
         let current = Self.helperVersion
         registrationAttemptedVersion = current
         // The reservation must outlive the panel and all its requests until
@@ -846,7 +871,7 @@ final class FanControlService: ObservableObject {
         isWorking = true
         Self.appService.unregister { error in
             DispatchQueue.main.async {
-                reservation.invalidate()
+                reservation?.invalidate()
                 guard generation == self.requestGeneration else { return }
                 self.requestInFlight = nil
                 self.isWorking = false

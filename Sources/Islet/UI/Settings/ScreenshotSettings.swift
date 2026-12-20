@@ -17,7 +17,7 @@ struct ScreenshotCaptureSettings: View {
     private var clipboardShortcutEnabled = false
     @AppStorage(DefaultsKey.screenshotScrollingAutoScroll) private var autoScroll = false
     @AppStorage(DefaultsKey.screenshotFreeze) private var freeze = true
-    @AppStorage(DefaultsKey.screenshotHideIsletWindows) private var hideIsletWindows = true
+    @AppStorage(DefaultsKey.screenshotHideIsletWindows) private var hideIsletWindows = false
     @AppStorage(DefaultsKey.screenshotSaveFolder) private var saveFolder = ""
     @AppStorage(DefaultsKey.screenshotSaveSubfolder) private var saveSubfolder = ""
     @AppStorage(DefaultsKey.screenshotFileNamePattern) private var fileNamePattern = ""
